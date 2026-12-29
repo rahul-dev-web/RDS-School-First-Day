@@ -5,6 +5,7 @@ const COLOR_PINE := Color(0.19, 0.31, 0.29, 1.0)
 const COLOR_CLAY := Color(0.70, 0.34, 0.26, 1.0)
 const COLOR_SAND := Color(0.83, 0.75, 0.61, 1.0)
 var _bridge_label: Label
+var _compact_layout: bool = false
 
 func _ready() -> void:
     _build_environment()
@@ -81,6 +82,7 @@ func _build_camera() -> void:
     var camera := Camera3D.new()
     camera.position = Vector3(7.2, 5.2, 9.5)
     camera.fov = 38.0
+    camera.keep_aspect = Camera3D.KEEP_WIDTH
     camera.current = true
     add_child(camera)
     camera.look_at(Vector3(0.0, 0.55, 0.0), Vector3.UP)
@@ -88,12 +90,21 @@ func _build_camera() -> void:
 func _build_overlay() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
-    layer.add_child(_make_label("RDS SCHOOL", Vector2(52, 42), Vector2(520, 48), 30, Color(0.10, 0.16, 0.16, 1)))
-    layer.add_child(_make_label("FIRST DAY  /  TECHNICAL FOUNDATION", Vector2(54, 92), Vector2(660, 30), 15, Color(0.26, 0.32, 0.29, 1)))
-    layer.add_child(_make_label("P0  -  COMPATIBILITY RENDERER TEST", Vector2(54, 128), Vector2(600, 28), 12, Color(0.43, 0.32, 0.26, 1)))
-    _bridge_label = _make_label("PLAYGAMA BRIDGE  -  CHECKING...", Vector2(54, 646), Vector2(1000, 30), 14, Color(0.10, 0.16, 0.16, 1))
+    var viewport_size := get_viewport().get_visible_rect().size
+    _compact_layout = viewport_size.x < 600.0
+    var margin := 24.0 if _compact_layout else 54.0
+    layer.add_child(_make_label("RDS SCHOOL", Vector2(margin, 34), Vector2(viewport_size.x - 2.0 * margin, 48), 30, Color(0.10, 0.16, 0.16, 1)))
+    layer.add_child(_make_label("FIRST DAY  /  TECHNICAL FOUNDATION", Vector2(margin, 82), Vector2(viewport_size.x - 2.0 * margin, 30), 15, Color(0.26, 0.32, 0.29, 1)))
+    layer.add_child(_make_label("P0  -  COMPATIBILITY RENDERER TEST", Vector2(margin, 116), Vector2(viewport_size.x - 2.0 * margin, 28), 12, Color(0.43, 0.32, 0.26, 1)))
+    var status_y := max(160.0, viewport_size.y - (104.0 if _compact_layout else 74.0))
+    var status_width := max(120.0, viewport_size.x - 2.0 * margin)
+    var status_font := 12 if _compact_layout else 14
+    var checking_text := "BRIDGE CHECKING..." if _compact_layout else "PLAYGAMA BRIDGE  -  CHECKING..."
+    _bridge_label = _make_label(checking_text, Vector2(margin, status_y), Vector2(status_width, 28), status_font, Color(0.10, 0.16, 0.16, 1))
     layer.add_child(_bridge_label)
-    layer.add_child(_make_label("FOUNDATION CHECK ONLY - GAMEPLAY GREYBOX IS A LATER BATCH", Vector2(54, 680), Vector2(1100, 24), 10, Color(0.31, 0.34, 0.32, 1)))
+    var footer_text := "P0 RENDER CHECK" if _compact_layout else "FOUNDATION CHECK ONLY - GAMEPLAY GREYBOX IS A LATER BATCH"
+    var footer_y := min(viewport_size.y - 22.0, status_y + 30.0)
+    layer.add_child(_make_label(footer_text, Vector2(margin, footer_y), Vector2(status_width, 18), 9 if _compact_layout else 10, Color(0.31, 0.34, 0.32, 1)))
 
 func _make_label(text_value: String, pos: Vector2, label_size: Vector2, font_size: int, tint: Color) -> Label:
     var label := Label.new()
@@ -107,6 +118,9 @@ func _make_label(text_value: String, pos: Vector2, label_size: Vector2, font_siz
 func _on_bridge_status_changed(available: bool, message: String) -> void:
     if not is_instance_valid(_bridge_label):
         return
-    _bridge_label.text = ("BRIDGE READY  -  " if available else "BRIDGE NOT READY  -  ") + message
+    if _compact_layout:
+        _bridge_label.text = "BRIDGE READY  ·  v2.5.0" if available else "BRIDGE NOT READY"
+    else:
+        _bridge_label.text = ("BRIDGE READY  -  " if available else "BRIDGE NOT READY  -  ") + message
     var tint := Color(0.15, 0.34, 0.26, 1.0) if available else Color(0.62, 0.25, 0.19, 1.0)
     _bridge_label.add_theme_color_override("font_color", tint)

@@ -13,14 +13,14 @@
 
 ## Latest automated result
 
-GitHub Actions run `52591398295` completed successfully: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52591398295
+Latest repeat GitHub Actions run `52592035705` completed successfully after the documentation update: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52592035705
 - Structural validation: PASS.
 - Godot 4.8 editor import/plugin initialization and foundation headless startup: PASS.
 - Matching no-thread Web export templates checksum verified: PASS.
 - Actual Web export with custom Bridge shell: PASS.
 - Chromium Desktop 1280×720: Bridge initialized, Godot `game_ready` adapter dispatch confirmed, SDK loading overlay absent, visible renderer rig and labels captured, WebGL 2, runtime assets HTTP 200, zero uncaught errors: PASS.
 - Chromium Mobile 390×844 with touch emulation: same checks passed, with portrait camera framing and compact status/footer: PASS.
-- Exact Web ZIP and the two reviewed screenshots are in artifact `rds-school-first-day-p0-browser-qa`, ID `18174951127` (~9.96 MB; expires 5 Jan 2027).
+- Exact Web ZIP and the two reviewed screenshots are in artifact `rds-school-first-day-p0-browser-qa`, ID `18175395915` (9,956,751 bytes; expires 5 Jan 2027 at 19:03:46 UTC). The artifact was verified against run `52592035705`.
 
 ## Remaining P0 gates
 

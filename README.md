@@ -6,7 +6,7 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 
 ## Current production status
 
-**Batch 1 — P0 Foundation:** source foundation, dependency pin, art direction, repository validation and CI are implemented. Godot runtime, Web export and Playgama sandbox checks must still be evidenced on an actual runner/device before P0 is marked fully verified.
+**Batch 1 — P0 Foundation:** source foundation, official SDK pin, art direction, repository validation and CI are implemented. Godot runtime, Web export and Playgama sandbox checks must still be evidenced on an actual runner/device before P0 is fully verified.
 
 ## Locked technical baseline
 
@@ -16,39 +16,36 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 | Script | GDScript |
 | Renderer | Compatibility / WebGL 2 |
 | Web build | Single-threaded Web export first |
-| Platform SDK | Official Playgama Bridge for Godot 4, v2.5.0 pinned commit |
+| Platform SDK | Official Playgama Bridge for Godot 4, v2.5.0 source pinned |
 | 3D authoring | Blender 5.3.x |
 | Interchange | glTF 2.0 / GLB |
 | Visual target | Art-directed modern mid-poly 3D; not primitive low-poly |
 
 ## Repository layout
 
-- godot/ — independent Godot project, scenes, scripts and pinned Bridge submodule.
-- blender/ — new character, environment and prop source files.
+- godot/ — independent Godot project, scenes, scripts and bundled official Bridge add-on.
+- blender/ — new character, environment and prop sources.
 - exports/glb/ — validated game-ready GLBs.
 - exports/web/ — generated Web exports (not committed).
 - builds/playgama/ — QA archives and release evidence.
-- references/ — approved reference copies/notes only; original masters remain read-only.
+- references/ — approved copies/notes only; original masters remain read-only.
 - docs/ — production, art-direction, technical and batch documentation.
 - tools/ — repeatable validation helpers.
 
-## Clone and open
+## Open the project
 
 1. Install Godot 4.8-stable Standard (not .NET).
-2. Clone with the official SDK submodule: git clone --recurse-submodules https://github.com/rahul-dev-web/RDS-School-First-Day.git
-3. If it was cloned without submodules, run git submodule update --init --recursive from the repository root.
-4. Open godot/project.godot in Godot Project Manager and let the first import finish.
-5. In Project → Project Settings → Plugins, confirm Bridge is enabled.
-6. Run the main scene (F5). The current scene is a renderer/platform foundation check, not the first gameplay level.
-7. Run python tools/validate_project.py from the repository root.
-
-The Bridge dependency is pinned to upstream release v2.5.0, commit 6dd0eb2b031ec0b4886598e00b3063a919a8db5b, at godot/addons/playgama_bridge/. Its MIT licence remains in the submodule.
+2. Clone this repository normally; the official Bridge add-on source is already included under godot/addons/playgama_bridge/.
+3. Open godot/project.godot in Godot Project Manager and let the first import finish.
+4. In Project → Project Settings → Plugins, confirm Bridge is enabled.
+5. Run the main scene (F5). It is a renderer/platform foundation check, not the first gameplay level.
+6. Run python tools/validate_project.py from the repository root.
 
 ## Web export
 
-A Web preset is included at godot/export_presets.cfg. It uses the official Bridge shell at res://addons/playgama_bridge/template/index.html.
+A Web preset is included at godot/export_presets.cfg and points at the official Bridge HTML shell: res://addons/playgama_bridge/template/index.html.
 
-Install matching Godot 4.8 export templates before exporting. Thread support is disabled for the first platform proof. Export to exports/web/index.html, serve the folder over local HTTP (not file://), and test the exact archive in Playgama QA/sandbox. A successful editor launch is not evidence of a successful Web export.
+Install export templates matching Godot 4.8-stable exactly. Thread support is disabled for the first platform proof. Export to exports/web/index.html, serve the folder over HTTP (not file://), then test the exact archive in Playgama QA/sandbox. A successful editor launch is not proof of a successful Web export.
 
 ## Visual quality standard
 
@@ -56,7 +53,7 @@ The target is **modern, art-directed mid-poly**: deliberate silhouettes, correct
 
 ## Batch execution
 
-All phases P0–P10 are divided into six verifiable production batches in docs/BATCH_ROADMAP.md. Work is executed one batch at a time. Each batch is split into focused 20-minute work units with a file-level outcome and evidence.
+All phases P0–P10 are divided into six verifiable production batches in docs/BATCH_ROADMAP.md. Work is executed one batch at a time, split into focused 20-minute units with file-level outcomes and evidence.
 
 ## Non-goals for the first chapter
 
@@ -64,4 +61,4 @@ No open-world city, multiplayer, full-school simulation, combat, complex backend
 
 ## License
 
-Game-specific project content has no public reuse licence assigned yet. The official Playgama Bridge dependency retains its MIT licence. See docs/THIRD_PARTY_NOTICES.md.
+Game-specific project content has no public reuse licence assigned yet. The official Playgama Bridge dependency retains its MIT licence; see docs/THIRD_PARTY_NOTICES.md and godot/addons/playgama_bridge/LICENSE.

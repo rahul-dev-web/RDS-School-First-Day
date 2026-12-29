@@ -79,6 +79,9 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           return !!canvas && canvas.width > 0 && canvas.height > 0;
         }""", timeout=90_000)
         page.wait_for_function("window.__rdsGameReadyDispatch === true", timeout=30_000)
+        # Wait for the SDK-owned loading overlay to finish its hide animation.
+        page.wait_for_function("document.getElementById('loading-overlay') === null", timeout=15_000)
+
         state = page.evaluate("""() => ({
           title: document.title,
           bridgeEngine: window.bridge && window.bridge.engine,
@@ -86,6 +89,7 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           webFeature: window.__rdsWebFeature,
           gameReadyDispatch: window.__rdsGameReadyDispatch,
           godotLogs: window.__rdsGodotLogs,
+          bridgeLoadingOverlayPresent: !!document.getElementById('loading-overlay'),
           htmlStatus: (() => {
             const node = document.getElementById('status');
             if (!node) return null;
@@ -129,21 +133,13 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             raise RuntimeError(f'{name}: Godot Web feature tag was not active')
         if not state['gameReadyDispatch']:
             raise RuntimeError(f'{name}: Godot did not confirm game_ready dispatch')
+        if state['bridgeLoadingOverlayPresent']:
+            raise RuntimeError(f'{name}: Bridge loading overlay remained after Godot startup completed')
         if not state['canvas']['cssWidth'] or not state['canvas']['cssHeight']:
             raise RuntimeError(f'{name}: canvas has an empty CSS display rectangle')
         if page_errors:
             raise RuntimeError(f'{name}: uncaught browser errors: {page_errors}')
-        # In local standalone mode the Playgama host is absent, so its loading overlay may
-        # remain visible even after the Godot-side game_ready adapter call. Hide only the
-        # standard Godot status element for a second diagnostic capture of the scene canvas.
-        page.evaluate("""() => {
-          const status = document.getElementById('status');
-          if (status) {
-            status.style.visibility = 'hidden';
-            status.style.display = 'none';
-          }
-        }""")
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(450)
         screenshot = artifacts / f'p0-{name.lower().replace(" ", "-")}.png'
         page.screenshot(path=str(screenshot), full_page=True)
         return {
@@ -154,6 +150,7 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             'web_feature': state['webFeature'],
             'game_ready_dispatch': state['gameReadyDispatch'],
             'godot_logs': state['godotLogs'],
+            'bridge_loading_overlay_present': state['bridgeLoadingOverlayPresent'],
             'canvas': state['canvas'],
             'webgl': state['webgl'],
             'runtime_assets': responses,

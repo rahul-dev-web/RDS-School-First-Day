@@ -86,6 +86,31 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           webFeature: window.__rdsWebFeature,
           gameReadyDispatch: window.__rdsGameReadyDispatch,
           godotLogs: window.__rdsGodotLogs,
+          htmlStatus: (() => {
+            const node = document.getElementById('status');
+            if (!node) return null;
+            const style = getComputedStyle(node);
+            const splash = document.getElementById('status-splash');
+            return {
+              visibility: style.visibility,
+              display: style.display,
+              opacity: style.opacity,
+              zIndex: style.zIndex,
+              splashSrc: splash ? splash.currentSrc || splash.src : null,
+              text: node.innerText
+            };
+          })(),
+          visibleImages: Array.from(document.images).map(img => ({
+            src: img.currentSrc || img.src,
+            visible: !!(img.offsetWidth || img.offsetHeight || img.getClientRects().length)
+          })),
+          bodyChildren: Array.from(document.body.children).map(node => ({
+            tag: node.tagName,
+            id: node.id,
+            className: typeof node.className === 'string' ? node.className : '',
+            visibility: getComputedStyle(node).visibility,
+            display: getComputedStyle(node).display
+          })),
           canvas: {
             width: document.querySelector('#canvas').width,
             height: document.querySelector('#canvas').height,
@@ -108,6 +133,17 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             raise RuntimeError(f'{name}: canvas has an empty CSS display rectangle')
         if page_errors:
             raise RuntimeError(f'{name}: uncaught browser errors: {page_errors}')
+        # In local standalone mode the Playgama host is absent, so its loading overlay may
+        # remain visible even after the Godot-side game_ready adapter call. Hide only the
+        # standard Godot status element for a second diagnostic capture of the scene canvas.
+        page.evaluate("""() => {
+          const status = document.getElementById('status');
+          if (status) {
+            status.style.visibility = 'hidden';
+            status.style.display = 'none';
+          }
+        }""")
+        page.wait_for_timeout(400)
         screenshot = artifacts / f'p0-{name.lower().replace(" ", "-")}.png'
         page.screenshot(path=str(screenshot), full_page=True)
         return {

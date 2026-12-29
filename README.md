@@ -6,7 +6,7 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 
 ## Current production status
 
-**Batch 1 — P0 Foundation:** the independent source foundation, official SDK pin, mid-poly art direction, structural validation, Godot 4.8 headless import/boot and actual Web export have passed GitHub Actions. Local visual inspection and Playgama-hosted browser/QA checks remain open.
+**Batch 1 — P0 Foundation:** the independent source foundation, official SDK pin, modern mid-poly art direction, structural validation, Godot 4.8 headless import/boot, actual Web export and Chromium desktop/mobile browser smoke tests have passed GitHub Actions. Target-device review and Playgama-hosted QA remain open.
 
 ## Locked technical baseline
 
@@ -41,11 +41,11 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 5. Run the main scene (F5). It is a renderer/platform foundation check, not the first gameplay level.
 6. Run python tools/validate_project.py from the repository root.
 
-## Web export
+## Web export and browser proof
 
-A Web preset is included at godot/export_presets.cfg and points at the official Bridge HTML shell: res://addons/playgama_bridge/template/index.html.
+A Web preset is included at godot/export_presets.cfg and points at the official Bridge HTML shell: res://addons/playgama_bridge/template/index.html. Godot 4.8-stable Web export and automated Chromium smoke tests at 1280×720 and 390×844 passed in GitHub Actions. The tests confirm Bridge initialization and Godot-side `game_ready` dispatch, WebGL 2 canvas startup and no uncaught page errors.
 
-Godot 4.8-stable Web export has passed in GitHub Actions with the matching no-thread templates. For a local build, install export templates matching Godot 4.8-stable exactly, export to exports/web/index.html and serve the folder over HTTP (not file://). A Playgama-hosted preview is still required to verify platform Bridge initialization.
+These CI browser checks are not physical-device or Playgama-hosted QA. For a local build, install matching 4.8-stable export templates, export to exports/web/index.html and serve the folder over HTTP (not file://). Then test the exact ZIP on the target laptop, a real Android phone and Playgama's hosted QA Tool.
 
 ## Visual quality standard
 

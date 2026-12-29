@@ -59,3 +59,30 @@ jobs:
           test -s exports/web/index.html
           echo "Web export files:"
           find exports/web -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
+      - name: Set up Python for browser QA
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Playwright and Chromium
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.66.1
+          python -m playwright install --with-deps chromium
+      - name: Run desktop and mobile browser smoke tests
+        run: python tools/web_browser_smoke.py --directory exports/web --artifact-dir artifacts/p0-browser
+      - name: Package exact Web export
+        if: always()
+        run: |
+          mkdir -p builds/playgama
+          if test -s exports/web/index.html; then
+            (cd exports/web && zip -qr ../../builds/playgama/rds-school-first-day-web.zip .)
+          fi
+      - name: Upload P0 browser evidence and Web package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rds-school-first-day-p0-browser-qa
+          path: |
+            builds/playgama/rds-school-first-day-web.zip
+            artifacts/p0-browser/*.png
+          if-no-files-found: warn
+          retention-days: 7

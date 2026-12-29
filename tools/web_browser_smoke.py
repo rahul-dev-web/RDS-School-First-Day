@@ -7,7 +7,7 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 BRIDGE_HOOK = r'''
 (() => {
@@ -67,7 +67,27 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           const canvas = document.querySelector('#canvas');
           return !!canvas && canvas.width > 0 && canvas.height > 0;
         }""", timeout=90_000)
-        page.wait_for_function("window.__rdsBridgeMessages.includes('game_ready')", timeout=45_000)
+        try:
+            page.wait_for_function("window.__rdsBridgeMessages.includes('game_ready')", timeout=15_000)
+        except PlaywrightTimeoutError:
+            diagnostic = page.evaluate("""() => {
+              const platform = window.bridge && window.bridge.platform;
+              return {
+                bridgePresent: !!window.bridge,
+                bridgeEngine: window.bridge && window.bridge.engine,
+                bridgeInitialized: window.__rdsBridgeInitialized,
+                bridgeKeys: window.bridge ? Object.keys(window.bridge) : [],
+                platformType: typeof platform,
+                platformKeys: platform ? Object.keys(platform) : [],
+                platformPrototypeKeys: platform ? Object.getOwnPropertyNames(Object.getPrototypeOf(platform)) : [],
+                sendMessageType: platform ? typeof platform.sendMessage : 'no platform',
+                messagesObserved: window.__rdsBridgeMessages,
+                pageTitle: document.title,
+                bridgeLabel: document.body.innerText.slice(-300)
+              };
+            }""")
+            print('P0_BRIDGE_DIAGNOSTIC=' + json.dumps(diagnostic, indent=2))
+            raise RuntimeError('Browser reached the scene but did not observe the game_ready platform message')
         state = page.evaluate("""() => ({
           title: document.title,
           bridgeEngine: window.bridge && window.bridge.engine,

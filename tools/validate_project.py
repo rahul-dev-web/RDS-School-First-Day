@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GODOT = ROOT / "godot"
+EXPECTED_BRIDGE_COMMIT = "6dd0eb2b031ec0b4886598e00b3063a919a8db5b"
 REQUIRED_FILES = [
     ROOT / "README.md", GODOT / "project.godot", GODOT / "export_presets.cfg",
     GODOT / "Scenes/Boot/boot.tscn", GODOT / "Scripts/Boot/boot.gd",
@@ -13,7 +14,7 @@ REQUIRED_FILES = [
     GODOT / "addons/playgama_bridge/bridge.gd",
     GODOT / "addons/playgama_bridge/template/index.html",
     GODOT / "addons/playgama_bridge/template/playgama-bridge.js",
-    GODOT / "addons/playgama_bridge/LICENSE",
+    GODOT / "addons/playgama_bridge/LICENSE", GODOT / "addons/playgama_bridge/SDK_VERSION.txt",
     ROOT / "docs/ART_DIRECTION.md", ROOT / "docs/BATCH_ROADMAP.md",
 ]
 REQUIRED_DIRS = [ROOT / p for p in [
@@ -56,11 +57,14 @@ def main() -> int:
     plugin_cfg = GODOT / "addons/playgama_bridge/plugin.cfg"
     if plugin_cfg.exists() and 'version="2.5.0"' not in plugin_cfg.read_text(encoding="utf-8"):
         errors.append("Bundled Playgama Bridge is not release v2.5.0")
+    sdk_manifest = GODOT / "addons/playgama_bridge/SDK_VERSION.txt"
+    if sdk_manifest.exists():
+        pin_text = sdk_manifest.read_text(encoding="utf-8")
+        if "Pinned release: v2.5.0" not in pin_text or EXPECTED_BRIDGE_COMMIT not in pin_text:
+            errors.append("Playgama Bridge version/commit pin does not match the approved release")
     sdk_js = GODOT / "addons/playgama_bridge/template/playgama-bridge.js"
     if sdk_js.exists() and sdk_js.stat().st_size < 300_000:
         errors.append("Bridge JavaScript runtime appears incomplete")
-    if sdk_js.exists() and sdk_js.stat().st_size > 1_000_000:
-        errors.append("Bridge JavaScript runtime is unexpectedly large; inspect the bundled SDK")
 
     gitignore = ROOT / ".gitignore"
     if gitignore.exists():

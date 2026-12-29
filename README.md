@@ -6,7 +6,7 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 
 ## Current production status
 
-**Batch 1 — P0 Foundation:** source foundation, official SDK pin, art direction, repository validation and CI are implemented. Godot runtime, Web export and Playgama sandbox checks must still be evidenced on an actual runner/device before P0 is fully verified.
+**Batch 1 — P0 Foundation:** source foundation, official SDK pin, art direction and repository validation are implemented. GitHub Actions passed both structural validation and Godot 4.8 headless import/boot. Visual inspection, Web export and Playgama sandbox checks remain explicit P0 acceptance items.
 
 ## Locked technical baseline
 

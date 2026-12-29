@@ -15,10 +15,8 @@ jobs:
     name: Project structure and dependency pins
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout with pinned SDK submodule
+      - name: Checkout source
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -30,10 +28,8 @@ jobs:
     name: Godot 4.8 headless import and boot
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout with pinned SDK submodule
+      - name: Checkout source
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - name: Download Godot 4.8-stable Standard
         shell: bash
         run: |

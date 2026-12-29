@@ -1,0 +1,3 @@
+[submodule "godot/addons/playgama_bridge"]
+    path = godot/addons/playgama_bridge
+    url = https://github.com/Playgama/bridge-godot-4.git

@@ -1,0 +1,49 @@
+name: P0 Foundation Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    name: Project structure and dependency pins
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with pinned SDK submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate foundation contract
+        run: python tools/validate_project.py
+
+  godot:
+    name: Godot 4.8 headless import and boot
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with pinned SDK submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Download Godot 4.8-stable Standard
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip --output /tmp/godot-4.8.zip
+          mkdir -p /tmp/godot-4.8
+          unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
+          chmod +x /tmp/godot-4.8/Godot_v4.8-stable_linux.x86_64
+          echo "/tmp/godot-4.8" >> "$GITHUB_PATH"
+      - name: Import project and enable editor plugins
+        run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path godot --quit
+      - name: Run foundation scene headlessly
+        run: Godot_v4.8-stable_linux.x86_64 --headless --path godot --quit-after 5

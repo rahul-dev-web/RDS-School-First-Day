@@ -1,6 +1,0 @@
-Playgama Bridge for Godot 4
-Pinned release: v2.5.0
-Source repository: https://github.com/Playgama/bridge-godot-4
-Release: https://github.com/Playgama/bridge-godot-4/releases/tag/v2.5.0
-Pinned source tree: 6dd0eb2b031ec0b4886598e00b3063a919a8db5b
-Release archive SHA-256: 2d5311377de78b1f295d82fe043980613c3a6866a299baef3e0ec1ead4dc19e4

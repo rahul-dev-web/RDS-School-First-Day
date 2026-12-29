@@ -39,7 +39,9 @@ def main() -> int:
             "Compatibility renderer must be selected": 'renderer/rendering_method="gl_compatibility"' in project,
             "Web renderer must use Compatibility": 'renderer/rendering_method.web="gl_compatibility"' in project,
             "Bridge editor plugin must be enabled": "res://addons/playgama_bridge/plugin.cfg" in project,
+            "Bridge autoload must be explicitly registered": 'Bridge="*res://addons/playgama_bridge/bridge.gd"' in project,
             "PlatformService autoload must be registered": 'PlatformService="*res://Scripts/Platform/bridge_service.gd"' in project,
+            "Bridge autoload must precede PlatformService": project.find('Bridge="*res://addons/playgama_bridge/bridge.gd"') < project.find('PlatformService="*res://Scripts/Platform/bridge_service.gd"'),
             "Foundation scene must be main scene": 'run/main_scene="res://Scenes/Boot/boot.tscn"' in project,
         }
         for label, ok in checks.items():

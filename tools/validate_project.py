@@ -55,6 +55,11 @@ def main() -> int:
     plugin_cfg = GODOT / "addons/playgama_bridge/plugin.cfg"
     if plugin_cfg.exists() and 'version="2.5.0"' not in plugin_cfg.read_text(encoding="utf-8"):
         errors.append("Bridge submodule is not the pinned v2.5.0 release")
+    submodule_dir = GODOT / "addons/playgama_bridge"
+    if submodule_dir.exists():
+        pin = subprocess.run(["git", "-C", str(submodule_dir), "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+        if pin.returncode != 0 or pin.stdout.strip() != EXPECTED_BRIDGE_COMMIT:
+            errors.append("Playgama Bridge submodule is not checked out at the exact pinned commit")
     sdk_js = GODOT / "addons/playgama_bridge/template/playgama-bridge.js"
     if sdk_js.exists() and sdk_js.stat().st_size < 300_000:
         errors.append("Bridge JavaScript runtime appears incomplete")

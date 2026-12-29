@@ -43,8 +43,9 @@ jobs:
           curl --fail --location --retry 3 "$GODOT_BASE/Godot_v4.8-stable_export_templates.tpz" --output /tmp/godot-export-templates.tpz
           echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  /tmp/godot-export-templates.tpz" | sha256sum --check -
           mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
-          unzip -q -j /tmp/godot-export-templates.tpz 'templates/web_release.zip' 'templates/web_debug.zip' -d "$HOME/.local/share/godot/export_templates/4.8.stable"
-          test -s "$HOME/.local/share/godot/export_templates/4.8.stable/web_release.zip"
+          unzip -q -j /tmp/godot-export-templates.tpz 'templates/*.zip' -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+          test -s "$HOME/.local/share/godot/export_templates/4.8.stable/web_nothreads_release.zip"
+          test -s "$HOME/.local/share/godot/export_templates/4.8.stable/web_nothreads_debug.zip"
       - name: Import project and enable editor plugins
         run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path godot --quit
       - name: Run foundation scene headlessly

@@ -25,6 +25,7 @@ enabled=PackedStringArray("res://addons/playgama_bridge/plugin.cfg")
 
 [autoload]
 
+Bridge="*res://addons/playgama_bridge/bridge.gd"
 PlatformService="*res://Scripts/Platform/bridge_service.gd"
 
 [rendering]

@@ -1,0 +1,36 @@
+; Engine configuration file.
+; RDS School — First Day | Godot 4.8-stable | Compatibility / WebGL 2
+
+config_version=5
+
+[application]
+
+config/name="RDS School — First Day"
+run/main_scene="res://Scenes/Boot/boot.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/size/resizable=true
+window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/playgama_bridge/plugin.cfg")
+
+[autoload]
+
+PlatformService="*res://Scripts/Platform/bridge_service.gd"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.075, 0.09, 0.10, 1)

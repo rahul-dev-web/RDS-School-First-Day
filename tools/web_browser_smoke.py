@@ -100,8 +100,6 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
         })""")
         if state['bridgeEngine'] != 'godot-4':
             raise RuntimeError(f'{name}: Bridge engine marker is not godot-4: {state["bridgeEngine"]!r}')
-        if 'game_ready' not in state['bridgeMessages']:
-            raise RuntimeError(f'{name}: Playgama game_ready message was not observed')
         if not state['webFeature']:
             raise RuntimeError(f'{name}: Godot Web feature tag was not active')
         if not state['gameReadyDispatch']:

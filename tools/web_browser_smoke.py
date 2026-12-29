@@ -13,27 +13,64 @@ BRIDGE_HOOK = r'''
 (() => {
   window.__rdsBridgeInitialized = false;
   window.__rdsBridgeMessages = [];
+  window.__rdsBridgeInstrumentedInstances = 0;
+
+  function instrumentPlatform(platform) {
+    if (!platform || (typeof platform !== 'object' && typeof platform !== 'function')) return;
+    if (platform.__rdsSmokeWrapped) return;
+    const original = platform.sendMessage;
+    if (typeof original !== 'function') return;
+    try {
+      Object.defineProperty(platform, '__rdsSmokeWrapped', { value: true, configurable: true });
+      Object.defineProperty(platform, 'sendMessage', {
+        configurable: true,
+        writable: true,
+        value: function(message, ...rest) {
+          window.__rdsBridgeMessages.push(String(message));
+          return original.call(this, message, ...rest);
+        }
+      });
+      window.__rdsBridgeInstrumentedInstances += 1;
+    } catch (error) {
+      window.__rdsBridgeInstrumentationError = String(error);
+    }
+  }
+
+  function instrumentBridge(value) {
+    if (!value || typeof value.initialize !== 'function' || value.__rdsSmokeWrapped) return;
+    Object.defineProperty(value, '__rdsSmokeWrapped', { value: true, configurable: true });
+    const bridgePrototype = Object.getPrototypeOf(value);
+    const descriptor = bridgePrototype && Object.getOwnPropertyDescriptor(bridgePrototype, 'platform');
+    if (descriptor && typeof descriptor.get === 'function' && !descriptor.get.__rdsSmokeWrapped) {
+      const originalGetter = descriptor.get;
+      const wrappedGetter = function() {
+        const platform = originalGetter.call(this);
+        instrumentPlatform(platform);
+        return platform;
+      };
+      Object.defineProperty(wrappedGetter, '__rdsSmokeWrapped', { value: true });
+      Object.defineProperty(bridgePrototype, 'platform', {
+        configurable: descriptor.configurable,
+        enumerable: descriptor.enumerable,
+        get: wrappedGetter,
+        set: descriptor.set
+      });
+    }
+    const initialize = value.initialize.bind(value);
+    value.initialize = (...args) => initialize(...args).then((result) => {
+      window.__rdsBridgeInitialized = true;
+      instrumentPlatform(value.platform);
+      return result;
+    });
+  }
+
   let bridgeInstance;
   Object.defineProperty(window, 'bridge', {
     configurable: true,
     get() { return bridgeInstance; },
     set(value) {
       bridgeInstance = value;
-      if (!value || typeof value.initialize !== 'function' || value.__rdsSmokeWrapped) return;
-      Object.defineProperty(value, '__rdsSmokeWrapped', { value: true });
-      const initialize = value.initialize.bind(value);
-      value.initialize = (...args) => initialize(...args).then((result) => {
-        window.__rdsBridgeInitialized = true;
-        const platform = value.platform;
-        if (platform && typeof platform.sendMessage === 'function') {
-          const sendMessage = platform.sendMessage.bind(platform);
-          platform.sendMessage = (message, ...rest) => {
-            window.__rdsBridgeMessages.push(String(message));
-            return sendMessage(message, ...rest);
-          };
-        }
-        return result;
-      });
+      instrumentBridge(value);
     },
   });
 })();
@@ -87,6 +124,8 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
                 sendMessageType: platform ? typeof platform.sendMessage : 'no platform',
                 sendMessageOwnDescriptor: platform ? Object.getOwnPropertyDescriptor(platform, 'sendMessage') : null,
                 sendMessagePrototypeDescriptor: platform ? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(platform), 'sendMessage') : null,
+                instrumentedInstances: window.__rdsBridgeInstrumentedInstances,
+                instrumentationError: window.__rdsBridgeInstrumentationError || null,
                 messagesObserved: window.__rdsBridgeMessages,
                 pageTitle: document.title,
                 bridgeLabel: document.body.innerText.slice(-300)

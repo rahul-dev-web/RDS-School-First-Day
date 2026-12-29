@@ -6,7 +6,7 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 
 ## Current production status
 
-**Batch 1 — P0 Foundation:** the independent source foundation, official SDK pin, modern mid-poly art direction, structural validation, Godot 4.8 headless import/boot, actual Web export and Chromium desktop/mobile browser smoke tests have passed GitHub Actions. Target-device review and Playgama-hosted QA remain open.
+**Batch 1 — P0 Foundation:** source foundation, official SDK pin, modern mid-poly art direction, structural validation, Godot 4.8 import/boot, actual Web export, and visible-scene Chromium desktop/mobile smoke tests have passed GitHub Actions. The Playgama loading overlay is correctly dismissed by the project-owned Web shell. Physical-device review and Playgama-hosted QA remain open.
 
 ## Locked technical baseline
 
@@ -24,6 +24,7 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 ## Repository layout
 
 - godot/ — independent Godot project, scenes, scripts and bundled official Bridge add-on.
+- godot/Templates/ — project-owned Web export shell that completes the Bridge loading progress after scene startup.
 - blender/ — new character, environment and prop sources.
 - exports/glb/ — validated game-ready GLBs.
 - exports/web/ — local Web exports (generated; not committed).
@@ -43,9 +44,15 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 
 ## Web export and browser proof
 
-A Web preset is included at godot/export_presets.cfg and points at the official Bridge HTML shell: res://addons/playgama_bridge/template/index.html. Godot 4.8-stable Web export and automated Chromium smoke tests at 1280×720 and 390×844 passed in GitHub Actions. The tests confirm Bridge initialization and Godot-side `game_ready` dispatch, WebGL 2 canvas startup and no uncaught page errors.
+The Web preset is at godot/export_presets.cfg and uses the project-owned shell `res://Templates/playgama_web_shell.html`. That shell is based on the official Bridge v2.5.0 HTML shell, with one project-owned addition: after Engine.startGame resolves, it sends Bridge loading progress to 100% so the SDK's loading overlay is removed. The upstream Bridge source remains unchanged.
 
-These CI browser checks are not physical-device or Playgama-hosted QA. For a local build, install matching 4.8-stable export templates, export to exports/web/index.html and serve the folder over HTTP (not file://). Then test the exact ZIP on the target laptop, a real Android phone and Playgama's hosted QA Tool.
+Godot 4.8-stable Web export and Chromium smoke tests passed in GitHub Actions at desktop 1280×720 and mobile viewport 390×844. Both tests confirm the visible P0 scene after `#loading-overlay` is removed, Bridge initialization, Godot-side `game_ready` dispatch, WebGL 2, HTTP 200 responses for runtime assets and no uncaught page errors. The boot scene uses responsive camera framing and a compact portrait status label.
+
+These CI browser checks are not physical-device or Playgama-hosted QA. The mobile profile uses viewport/touch emulation; it is not a real Android phone test. The local browser's `game_ready` dispatch marker confirms the Godot adapter call, not a receipt from Playgama's production host. Test the exact ZIP on a real laptop/phone and in the Playgama Developer Cabinet QA Tool before release.
+
+Latest fully green CI run: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52591398295
+
+QA artifact (Web ZIP + desktop/mobile screenshots; 7-day retention): https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52591398295/artifacts/18174951127
 
 ## Visual quality standard
 

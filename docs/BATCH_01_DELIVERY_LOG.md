@@ -3,34 +3,33 @@
 ## Source delivered
 
 - Independent Godot 4.8-stable Standard project, GDScript configuration, Compatibility renderer and Web export preset.
-- Bridge AutoLoad is explicitly first, followed by PlatformService; the validator checks this order.
-- Foundation smoke-test scene, warm material palette and project-owned PlatformService boundary.
-- Official Playgama Bridge for Godot 4 v2.5.0 source bundled at the expected Godot add-on path. Exact source commit: 6dd0eb2b031ec0b4886598e00b3063a919a8db5b.
-- All 76 upstream Bridge text-file blob hashes match the official v2.5.0 source tree. The upstream MIT licence is retained.
-- Production folder layout, setup instructions, six-batch roadmap, art bible, technical spike record, structural validator, Chromium browser QA harness and GitHub Actions workflow.
-- Modern mid-poly acceptance rules and initial geometry/texture budgets are set before detailed asset production.
+- Bridge AutoLoad is explicitly registered before PlatformService; validator enforces the ordering.
+- Project-owned PlatformService wrapper and lightweight foundation renderer scene.
+- Official Playgama Bridge for Godot 4 v2.5.0 bundled under its correct Godot add-on path. Exact upstream source commit: `6dd0eb2b031ec0b4886598e00b3063a919a8db5b`.
+- All 76 upstream Bridge text-file blob hashes match the official release tree; upstream MIT licence retained.
+- Project-owned Web shell `godot/Templates/playgama_web_shell.html`: after Godot `Engine.startGame()` resolves, explicitly sets Bridge loading progress to 100%. The official SDK's loading overlay is then removed. Vendored SDK files were not changed.
+- Responsive smoke-scene camera uses `Camera3D.KEEP_WIDTH`; mobile viewport uses compact status/footer text so the rig and labels remain visible.
+- Production folder layout, Windows setup guide, six-batch roadmap, modern mid-poly art bible, technical spike record, structural validator, Chromium QA harness and CI workflow.
 
 ## Latest automated result
 
-GitHub Actions run 52588689018 completed successfully: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52588689018
+GitHub Actions run `52591398295` completed successfully: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52591398295
 - Structural validation: PASS.
-- Godot 4.8 editor import/plugin initialization: PASS.
-- Foundation scene headless startup: PASS.
-- Matching Godot 4.8 Web templates downloaded with checksum verification: PASS.
-- Actual Web export using the Web preset: PASS.
-- Chromium Desktop 1280×720: page, JS, Bridge JS, WASM and PCK returned HTTP 200; Bridge initialized; Godot Web feature true; `game_ready` dispatch marker true; WebGL 2; zero uncaught page errors: PASS.
-- Chromium Mobile viewport 390×844 with touch emulation: same checks passed: PASS.
-- Two screenshots and exact Web ZIP uploaded in artifact `rds-school-first-day-p0-browser-qa` (7-day retention).
-- Official Bridge v2.5.0 source pin: 76/76 upstream text-file hashes matched.
+- Godot 4.8 editor import/plugin initialization and foundation headless startup: PASS.
+- Matching no-thread Web export templates checksum verified: PASS.
+- Actual Web export with custom Bridge shell: PASS.
+- Chromium Desktop 1280×720: Bridge initialized, Godot `game_ready` adapter dispatch confirmed, SDK loading overlay absent, visible renderer rig and labels captured, WebGL 2, runtime assets HTTP 200, zero uncaught errors: PASS.
+- Chromium Mobile 390×844 with touch emulation: same checks passed, with portrait camera framing and compact status/footer: PASS.
+- Exact Web ZIP and the two reviewed screenshots are in artifact `rds-school-first-day-p0-browser-qa`, ID `18174951127` (~9.96 MB; expires 5 Jan 2027).
 
-## Not yet closed
+## Remaining P0 gates
 
-- Visual inspection of the foundation scene on the target Dell laptop.
-- Physical-device browser verification on a real Android phone. The CI mobile test is viewport/touch emulation, not a physical device.
-- Playgama-hosted preview/QA of the exact ZIP, including platform-side Bridge initialization and lifecycle receipt.
+- Review the scene in Godot Editor on the target Dell Latitude 5490.
+- Test the exact ZIP in a real Chrome/Edge session on the target laptop and on a physical Android phone; CI mobile is viewport/touch emulation.
+- Run the exact ZIP inside Playgama Developer Cabinet QA Tool/preview and verify the host-side Bridge lifecycle/receipt and platform checks.
 
-These are explicit target-device/platform acceptance checks, not future visual polish. Do not claim Playgama-hosted QA passed on the basis of local Chromium CI.
+These are real hardware/host acceptance checks, not visual polish deferred to a later batch. Do not mark Playgama-hosted QA passed based on local Chromium CI.
 
 ## Next batch
 
-Batch 2 groups P1 + P2: scale-correct first-day route greybox, player controller, third-person camera, collision and desktop/touch controls. Batch 2 begins after the remaining P0 target-device and Playgama-hosted checks are recorded.
+Batch 2 is P1 + P2: scale-correct first-day city-to-school greybox, player controller, third-person camera, collision and desktop/touch controls. Batch 2 stays blocked until the remaining physical-device and Playgama-hosted P0 gates are recorded.

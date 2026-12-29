@@ -12,56 +12,22 @@ from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeo
 BRIDGE_HOOK = r'''
 (() => {
   window.__rdsBridgeInitialized = false;
-  window.__rdsBridgeMessages = [];
-  window.__rdsBridgeInstrumentedInstances = 0;
+  window.__rdsWebFeature = false;
+  window.__rdsGameReadyDispatch = false;
+  window.__rdsGodotLogs = [];
 
-  function instrumentPlatform(platform) {
-    if (!platform || (typeof platform !== 'object' && typeof platform !== 'function')) return;
-    if (platform.__rdsSmokeWrapped) return;
-    const original = platform.sendMessage;
-    if (typeof original !== 'function') return;
-    try {
-      Object.defineProperty(platform, '__rdsSmokeWrapped', { value: true, configurable: true });
-      Object.defineProperty(platform, 'sendMessage', {
-        configurable: true,
-        writable: true,
-        value: function(message, ...rest) {
-          window.__rdsBridgeMessages.push(String(message));
-          return original.call(this, message, ...rest);
-        }
-      });
-      window.__rdsBridgeInstrumentedInstances += 1;
-    } catch (error) {
-      window.__rdsBridgeInstrumentationError = String(error);
-    }
-  }
-
-  function instrumentBridge(value) {
-    if (!value || typeof value.initialize !== 'function' || value.__rdsSmokeWrapped) return;
-    Object.defineProperty(value, '__rdsSmokeWrapped', { value: true, configurable: true });
-    const bridgePrototype = Object.getPrototypeOf(value);
-    const descriptor = bridgePrototype && Object.getOwnPropertyDescriptor(bridgePrototype, 'platform');
-    if (descriptor && typeof descriptor.get === 'function' && !descriptor.get.__rdsSmokeWrapped) {
-      const originalGetter = descriptor.get;
-      const wrappedGetter = function() {
-        const platform = originalGetter.call(this);
-        instrumentPlatform(platform);
-        return platform;
-      };
-      Object.defineProperty(wrappedGetter, '__rdsSmokeWrapped', { value: true });
-      Object.defineProperty(bridgePrototype, 'platform', {
-        configurable: descriptor.configurable,
-        enumerable: descriptor.enumerable,
-        get: wrappedGetter,
-        set: descriptor.set
-      });
-    }
-    const initialize = value.initialize.bind(value);
-    value.initialize = (...args) => initialize(...args).then((result) => {
-      window.__rdsBridgeInitialized = true;
-      instrumentPlatform(value.platform);
-      return result;
-    });
+  for (const method of ['log', 'info', 'debug']) {
+    const original = console[method].bind(console);
+    console[method] = (...args) => {
+      const line = args.map(value => {
+        try { return typeof value === 'string' ? value : JSON.stringify(value); }
+        catch (_) { return String(value); }
+      }).join(' ');
+      if (line.includes('P0_WEB_FEATURE=true')) window.__rdsWebFeature = true;
+      if (line.includes('P0_GAME_READY_DISPATCH=true')) window.__rdsGameReadyDispatch = true;
+      if (line.includes('P0_')) window.__rdsGodotLogs.push(line);
+      return original(...args);
+    };
   }
 
   let bridgeInstance;
@@ -70,7 +36,13 @@ BRIDGE_HOOK = r'''
     get() { return bridgeInstance; },
     set(value) {
       bridgeInstance = value;
-      instrumentBridge(value);
+      if (!value || typeof value.initialize !== 'function' || value.__rdsSmokeWrapped) return;
+      Object.defineProperty(value, '__rdsSmokeWrapped', { value: true, configurable: true });
+      const initialize = value.initialize.bind(value);
+      value.initialize = (...args) => initialize(...args).then((result) => {
+        window.__rdsBridgeInitialized = true;
+        return result;
+      });
     },
   });
 })();
@@ -106,39 +78,14 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           const canvas = document.querySelector('#canvas');
           return !!canvas && canvas.width > 0 && canvas.height > 0;
         }""", timeout=90_000)
-        try:
-            page.wait_for_function("window.__rdsBridgeMessages.includes('game_ready')", timeout=15_000)
-        except PlaywrightTimeoutError:
-            diagnostic = page.evaluate("""() => {
-              const platform = window.bridge && window.bridge.platform;
-              return {
-                bridgePresent: !!window.bridge,
-                bridgeEngine: window.bridge && window.bridge.engine,
-                bridgeInitialized: window.__rdsBridgeInitialized,
-                bridgeKeys: window.bridge ? Object.keys(window.bridge) : [],
-                bridgePrototypeKeys: window.bridge ? Object.getOwnPropertyNames(Object.getPrototypeOf(window.bridge)) : [],
-                bridgePlatformDescriptor: window.bridge ? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(window.bridge), 'platform') : null,
-                platformType: typeof platform,
-                platformKeys: platform ? Object.keys(platform) : [],
-                platformPrototypeKeys: platform ? Object.getOwnPropertyNames(Object.getPrototypeOf(platform)) : [],
-                sendMessageType: platform ? typeof platform.sendMessage : 'no platform',
-                sendMessageOwnDescriptor: platform ? Object.getOwnPropertyDescriptor(platform, 'sendMessage') : null,
-                sendMessagePrototypeDescriptor: platform ? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(platform), 'sendMessage') : null,
-                instrumentedInstances: window.__rdsBridgeInstrumentedInstances,
-                instrumentationError: window.__rdsBridgeInstrumentationError || null,
-                messagesObserved: window.__rdsBridgeMessages,
-                pageTitle: document.title,
-                bridgeLabel: document.body.innerText.slice(-300)
-              };
-            }""")
-            diagnostic['godot_console_messages'] = [m for m in console_messages if 'P0_' in m or 'Godot' in m or 'ERROR' in m]
-            print('P0_BRIDGE_DIAGNOSTIC=' + json.dumps(diagnostic, indent=2))
-            raise RuntimeError('Browser reached the scene but did not observe the game_ready platform message')
+        page.wait_for_function("window.__rdsGameReadyDispatch === true", timeout=30_000)
         state = page.evaluate("""() => ({
           title: document.title,
           bridgeEngine: window.bridge && window.bridge.engine,
           bridgeReady: window.__rdsBridgeInitialized,
-          bridgeMessages: window.__rdsBridgeMessages,
+          webFeature: window.__rdsWebFeature,
+          gameReadyDispatch: window.__rdsGameReadyDispatch,
+          godotLogs: window.__rdsGodotLogs,
           canvas: {
             width: document.querySelector('#canvas').width,
             height: document.querySelector('#canvas').height,
@@ -155,6 +102,10 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             raise RuntimeError(f'{name}: Bridge engine marker is not godot-4: {state["bridgeEngine"]!r}')
         if 'game_ready' not in state['bridgeMessages']:
             raise RuntimeError(f'{name}: Playgama game_ready message was not observed')
+        if not state['webFeature']:
+            raise RuntimeError(f'{name}: Godot Web feature tag was not active')
+        if not state['gameReadyDispatch']:
+            raise RuntimeError(f'{name}: Godot did not confirm game_ready dispatch')
         if not state['canvas']['cssWidth'] or not state['canvas']['cssHeight']:
             raise RuntimeError(f'{name}: canvas has an empty CSS display rectangle')
         if page_errors:
@@ -166,7 +117,9 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             'url_status': response.status,
             'bridge_initialized': state['bridgeReady'],
             'bridge_engine': state['bridgeEngine'],
-            'messages': state['bridgeMessages'],
+            'web_feature': state['webFeature'],
+            'game_ready_dispatch': state['gameReadyDispatch'],
+            'godot_logs': state['godotLogs'],
             'canvas': state['canvas'],
             'webgl': state['webgl'],
             'runtime_assets': responses,

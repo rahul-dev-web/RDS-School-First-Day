@@ -18,22 +18,22 @@ Prove the standalone project setup before production greybox or detailed art. Ba
 
 ## Automated verification — PASS
 
-GitHub Actions run: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52557048763
+Latest GitHub Actions run: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52557986161
 
-- Structural job: passed. Required project files, exact Bridge version, SDK runtime and generated-output ignore rules validated.
-- Godot job: passed on Godot 4.8.stable.official.6b1d9928d. The editor imported the project, and the foundation scene started in headless mode.
+- Structural job: passed. Required project files, Bridge version pin, SDK runtime and generated-output ignore rules validated.
+- Godot job: passed on Godot 4.8.stable.official.6b1d9928d. The editor imported the project, the foundation scene started headlessly, and the Web export completed.
+- Matching Godot 4.8 Web export templates were downloaded and SHA-256 verified before export.
+- Export produced the Web runtime files: index.html (5,286 bytes), index.js (282,807 bytes), index.wasm (32,012,415 bytes), index.pck (82,992 bytes), official playgama-bridge.js (402,417 bytes), and related runtime assets.
 - The SDK bundle was compared against the official upstream v2.5.0 tree: all 76 bundled upstream text-file blob hashes matched.
 
 ## Remaining manual/platform proof
 
-The code-authoring environment does not have the export templates or a Playgama-hosted browser session. These checks are not marked passed.
+The cloud CI runner can build the Web package, but it does not certify visual behavior in the user's target browser or Playgama-hosted runtime. These checks are not marked passed.
 
-1. Run the project in the Godot editor and visually inspect the renderer samples and Bridge status label.
-2. Install export templates matching exactly Godot 4.8-stable.
-3. Confirm the Web shell path is res://addons/playgama_bridge/template/index.html and thread support is off.
-4. Export to exports/web/index.html.
-5. Serve the export over localhost HTTP (not file://) and confirm it starts.
-6. Test the exact archive in Playgama QA/sandbox and inspect browser console / Bridge DevTools.
+1. Run the foundation scene in Godot Editor on the target Dell laptop and visually inspect the renderer samples and Bridge status label.
+2. Download/export the build from the CI runner or export locally with the matching Godot 4.8 templates.
+3. Serve the exported folder over localhost HTTP (not file://) and confirm rendering, viewport scaling and browser startup.
+4. Test the exact package in Playgama preview/QA and inspect browser console / Bridge DevTools for successful SDK initialization and platform lifecycle.
 
 ## Evidence status
 
@@ -42,8 +42,9 @@ The code-authoring environment does not have the export templates or a Playgama-
 | Repo structure and dependency | Git tree and Python validator | PASS |
 | Godot import/parse | GitHub Actions headless editor log | PASS |
 | Foundation scene startup | GitHub Actions headless run | PASS; local visual review pending |
-| Web export | Matching 4.8 template export | Local test required |
-| Bridge browser initialization | Platform browser console / Bridge DevTools | Platform test required |
-| Playgama QA | Exact archive QA result | Pending platform test |
+| Godot 4.8 Web export | Matching template checksum + export log | PASS |
+| Browser rendering/input | Browser smoke test on target browser | Pending local test |
+| Bridge browser initialization | Playgama preview console / Bridge DevTools | Platform test required |
+| Playgama QA | Exact package QA result | Pending platform test |
 
-Do not mark P0 fully verified until matching-template Web export and Bridge browser checks pass. A Git commit or static check is not runtime proof.
+P0 source implementation, automated import/boot and Web export are delivered. Keep the remaining visual/platform acceptance checks open until there is browser/Playgama evidence.

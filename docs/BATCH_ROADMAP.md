@@ -21,7 +21,7 @@ The eleven Notion phases are grouped into six delivery batches. A batch is compl
 | B1.04 | Add foundation scene and service boundary | Renderer smoke-test and PlatformService | Implemented; Godot headless run passed |
 | B1.05 | Lock quality standard | Modern mid-poly art bible and asset acceptance checklist | Implemented |
 | B1.06 | Add repeatable validation | Structural validator and GitHub Actions | Passed: structural + Godot headless jobs |
-| B1.07 | Complete real Web proof | Matching export templates, browser and Playgama sandbox | Pending local/platform test |
+| B1.07 | Complete real Web proof | Matching export templates and actual Web export | Passed in GitHub Actions; browser/Playgama preview remains pending |
 
 ### Batch acceptance
 
@@ -29,8 +29,8 @@ The eleven Notion phases are grouped into six delivery batches. A batch is compl
 - [x] Official Bridge v2.5.0 source and upstream MIT licence bundled at the correct add-on path.
 - [x] Structural validation passes.
 - [x] Godot 4.8 headless editor import and foundation scene startup pass in GitHub Actions.
-- [ ] Matching 4.8 export templates installed and Web export succeeds.
-- [ ] Exact Web build loads in browser; Bridge initializes in Playgama platform context.
+- [x] Matching 4.8 export templates installed and Web export succeeds in CI.
+- [ ] Exact Web build loads visually in a browser; Bridge initializes in Playgama platform context.
 - [x] Original RDS project files and source assets remain untouched.
 
 ## Batch execution rules

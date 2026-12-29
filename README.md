@@ -6,7 +6,7 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 
 ## Current production status
 
-**Batch 1 — P0 Foundation:** source foundation, official SDK pin, art direction and repository validation are implemented. GitHub Actions passed both structural validation and Godot 4.8 headless import/boot. Visual inspection, Web export and Playgama sandbox checks remain explicit P0 acceptance items.
+**Batch 1 — P0 Foundation:** the independent source foundation, official SDK pin, mid-poly art direction, structural validation, Godot 4.8 headless import/boot and actual Web export have passed GitHub Actions. Local visual inspection and Playgama-hosted browser/QA checks remain open.
 
 ## Locked technical baseline
 
@@ -26,7 +26,7 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 - godot/ — independent Godot project, scenes, scripts and bundled official Bridge add-on.
 - blender/ — new character, environment and prop sources.
 - exports/glb/ — validated game-ready GLBs.
-- exports/web/ — generated Web exports (not committed).
+- exports/web/ — local Web exports (generated; not committed).
 - builds/playgama/ — QA archives and release evidence.
 - references/ — approved copies/notes only; original masters remain read-only.
 - docs/ — production, art-direction, technical and batch documentation.
@@ -45,7 +45,7 @@ A standalone, single-player third-person school-life chapter built for Playgama 
 
 A Web preset is included at godot/export_presets.cfg and points at the official Bridge HTML shell: res://addons/playgama_bridge/template/index.html.
 
-Install export templates matching Godot 4.8-stable exactly. Thread support is disabled for the first platform proof. Export to exports/web/index.html, serve the folder over HTTP (not file://), then test the exact archive in Playgama QA/sandbox. A successful editor launch is not proof of a successful Web export.
+Godot 4.8-stable Web export has passed in GitHub Actions with the matching no-thread templates. For a local build, install export templates matching Godot 4.8-stable exactly, export to exports/web/index.html and serve the folder over HTTP (not file://). A Playgama-hosted preview is still required to verify platform Bridge initialization.
 
 ## Visual quality standard
 

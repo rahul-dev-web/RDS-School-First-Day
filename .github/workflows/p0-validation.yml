@@ -25,21 +25,36 @@ jobs:
         run: python tools/validate_project.py
 
   godot:
-    name: Godot 4.8 headless import and boot
+    name: Godot 4.8 import, headless boot and Web export
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Download Godot 4.8-stable Standard
+      - name: Download Godot 4.8-stable Standard and Web templates
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip --output /tmp/godot-4.8.zip
+          GODOT_BASE=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          curl --fail --location --retry 3 "$GODOT_BASE/Godot_v4.8-stable_linux.x86_64.zip" --output /tmp/godot-4.8.zip
           mkdir -p /tmp/godot-4.8
           unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
           chmod +x /tmp/godot-4.8/Godot_v4.8-stable_linux.x86_64
           echo "/tmp/godot-4.8" >> "$GITHUB_PATH"
+          curl --fail --location --retry 3 "$GODOT_BASE/Godot_v4.8-stable_export_templates.tpz" --output /tmp/godot-export-templates.tpz
+          echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  /tmp/godot-export-templates.tpz" | sha256sum --check -
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -q -j /tmp/godot-export-templates.tpz 'templates/web_release.zip' 'templates/web_debug.zip' -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+          test -s "$HOME/.local/share/godot/export_templates/4.8.stable/web_release.zip"
       - name: Import project and enable editor plugins
         run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path godot --quit
       - name: Run foundation scene headlessly
         run: Godot_v4.8-stable_linux.x86_64 --headless --path godot --quit-after 5
+      - name: Export Web build using pinned preset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p exports/web
+          Godot_v4.8-stable_linux.x86_64 --headless --path godot --export-release "Web" ../exports/web/index.html
+          test -s exports/web/index.html
+          echo "Web export files:"
+          find exports/web -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort

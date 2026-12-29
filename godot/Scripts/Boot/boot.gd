@@ -14,8 +14,13 @@ func _ready() -> void:
     PlatformService.bridge_status_changed.connect(_on_bridge_status_changed)
     var available: bool = PlatformService.refresh_status()
     _on_bridge_status_changed(available, PlatformService.status_message)
-    if OS.has_feature("web"):
-        PlatformService.notify_game_ready()
+    var web_feature: bool = OS.has_feature("web")
+    print("P0_WEB_FEATURE=", web_feature)
+    if web_feature:
+        var ready_dispatched: bool = PlatformService.notify_game_ready()
+        print("P0_GAME_READY_DISPATCH=", ready_dispatched)
+    else:
+        print("P0_GAME_READY_SKIPPED_WEB_FEATURE_FALSE")
 
 func _build_environment() -> void:
     var world := WorldEnvironment.new()

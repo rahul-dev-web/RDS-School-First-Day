@@ -8,7 +8,7 @@ GODOT = ROOT / "godot"
 EXPECTED_BRIDGE_COMMIT = "6dd0eb2b031ec0b4886598e00b3063a919a8db5b"
 REQUIRED_FILES = [
     ROOT / "README.md", GODOT / "project.godot", GODOT / "export_presets.cfg",
-    GODOT / "Scenes/Boot/boot.tscn", GODOT / "Scripts/Boot/boot.gd",
+    GODOT / "Scenes/Boot/boot.tscn", GODOT / "Scripts/Boot/boot.gd", GODOT / "Templates/playgama_web_shell.html",
     GODOT / "Scripts/Platform/bridge_service.gd",
     GODOT / "addons/playgama_bridge/plugin.cfg", GODOT / "addons/playgama_bridge/plugin.gd",
     GODOT / "addons/playgama_bridge/bridge.gd",
@@ -51,8 +51,8 @@ def main() -> int:
     if export_path.exists():
         export_cfg = export_path.read_text(encoding="utf-8")
         if 'platform="Web"' not in export_cfg: errors.append("Web export preset missing")
-        if 'html/custom_html_shell="res://addons/playgama_bridge/template/index.html"' not in export_cfg:
-            errors.append("Official Bridge HTML shell is not selected")
+        if 'html/custom_html_shell="res://Templates/playgama_web_shell.html"' not in export_cfg:
+            errors.append("Project-owned Bridge HTML shell is not selected")
         if "variant/thread_support=false" not in export_cfg:
             errors.append("Thread support must remain disabled for first platform proof")
 
@@ -64,6 +64,9 @@ def main() -> int:
         pin_text = sdk_manifest.read_text(encoding="utf-8")
         if "Pinned release: v2.5.0" not in pin_text or EXPECTED_BRIDGE_COMMIT not in pin_text:
             errors.append("Playgama Bridge version/commit pin does not match the approved release")
+    custom_shell = GODOT / "Templates/playgama_web_shell.html"
+    if custom_shell.exists() and "bridge.setGameLoadingProgress(100)" not in custom_shell.read_text(encoding="utf-8"):
+        errors.append("Custom Web shell must complete Bridge loading progress after Engine.startGame resolves")
     sdk_js = GODOT / "addons/playgama_bridge/template/playgama-bridge.js"
     if sdk_js.exists() and sdk_js.stat().st_size < 300_000:
         errors.append("Bridge JavaScript runtime appears incomplete")

@@ -55,8 +55,10 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
     page.set_default_timeout(90_000)
     page.add_init_script(BRIDGE_HOOK)
     page_errors: list[str] = []
+    console_messages: list[str] = []
     responses: dict[str, int] = {}
     page.on('pageerror', lambda error: page_errors.append(str(error)))
+    page.on('console', lambda message: console_messages.append(f'{message.type}: {message.text}') if message.type in {'log', 'warning', 'error'} else None)
     page.on('response', lambda response: responses.__setitem__(Path(response.url.split('?')[0]).name, response.status) if Path(response.url.split('?')[0]).name in {'index.js', 'index.wasm', 'index.pck', 'playgama-bridge.js'} else None)
     try:
         response = page.goto(base_url, wait_until='domcontentloaded', timeout=60_000)
@@ -77,15 +79,20 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
                 bridgeEngine: window.bridge && window.bridge.engine,
                 bridgeInitialized: window.__rdsBridgeInitialized,
                 bridgeKeys: window.bridge ? Object.keys(window.bridge) : [],
+                bridgePrototypeKeys: window.bridge ? Object.getOwnPropertyNames(Object.getPrototypeOf(window.bridge)) : [],
+                bridgePlatformDescriptor: window.bridge ? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(window.bridge), 'platform') : null,
                 platformType: typeof platform,
                 platformKeys: platform ? Object.keys(platform) : [],
                 platformPrototypeKeys: platform ? Object.getOwnPropertyNames(Object.getPrototypeOf(platform)) : [],
                 sendMessageType: platform ? typeof platform.sendMessage : 'no platform',
+                sendMessageOwnDescriptor: platform ? Object.getOwnPropertyDescriptor(platform, 'sendMessage') : null,
+                sendMessagePrototypeDescriptor: platform ? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(platform), 'sendMessage') : null,
                 messagesObserved: window.__rdsBridgeMessages,
                 pageTitle: document.title,
                 bridgeLabel: document.body.innerText.slice(-300)
               };
             }""")
+            diagnostic['godot_console_messages'] = [m for m in console_messages if 'P0_' in m or 'Godot' in m or 'ERROR' in m]
             print('P0_BRIDGE_DIAGNOSTIC=' + json.dumps(diagnostic, indent=2))
             raise RuntimeError('Browser reached the scene but did not observe the game_ready platform message')
         state = page.evaluate("""() => ({

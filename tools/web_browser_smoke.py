@@ -3,6 +3,8 @@
 from __future__ import annotations
 import argparse
 import json
+import os
+import shutil
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -187,8 +189,16 @@ def main() -> int:
     results = []
     try:
         with sync_playwright() as playwright:
+            chromium_executable = (
+                os.environ.get('P0_CHROMIUM_EXECUTABLE')
+                or shutil.which('chromium')
+                or shutil.which('chromium-browser')
+            )
+            if not chromium_executable:
+                raise RuntimeError('System Chromium was not found on the GitHub Actions runner')
             browser = playwright.chromium.launch(
                 headless=True,
+                executable_path=chromium_executable,
                 args=[
                     '--enable-webgl',
                     '--ignore-gpu-blocklist',

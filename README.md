@@ -50,9 +50,9 @@ Godot 4.8-stable Web export and Chromium smoke tests passed in GitHub Actions at
 
 These CI browser checks are not physical-device or Playgama-hosted QA. The mobile profile uses viewport/touch emulation; it is not a real Android phone test. The local browser's `game_ready` dispatch marker confirms the Godot adapter call, not a receipt from Playgama's production host. Test the exact ZIP on a real laptop/phone and in the Playgama Developer Cabinet QA Tool before release.
 
-Latest fully green CI run: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52591398295
+Latest fully green CI run: https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52592035705
 
-QA artifact (Web ZIP + desktop/mobile screenshots; 7-day retention): https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52591398295/artifacts/18174951127
+QA artifact (exact Web ZIP + desktop/mobile screenshots; 7-day retention): https://github.com/rahul-dev-web/RDS-School-First-Day/actions/runs/52592035705/artifacts/18175395915 (artifact ID `18175395915`; expires 5 January 2027 at 19:03:46 UTC).
 
 ## Visual quality standard
 

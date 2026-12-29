@@ -10,7 +10,7 @@ RDS-School-First-Day/
 - docs/ — production, art direction, technical and batch notes.
 - exports/glb/ — validated game-ready GLBs.
 - exports/web/ — generated Web output (ignored by Git).
-- godot/addons/playgama_bridge/ — pinned official Bridge submodule.
+- godot/addons/playgama_bridge/ — official Bridge v2.5.0 source bundled at the release commit.
 - godot/Scenes/ — boot, world, character, UI and interactable scenes.
 - godot/Scripts/ — project-owned gameplay and platform code.
 - godot/Data/ — dialogue, chapter and character data.
@@ -20,8 +20,7 @@ RDS-School-First-Day/
 ## Naming
 
 - Root production folders use lower case; Godot resource folders use PascalCase by role.
-- Scenes and scripts use snake_case.
-- Assets use domain_asset_variant, e.g. school_gate_main.glb.
+- Scenes and scripts use snake_case; assets use domain_asset_variant.
 - Materials use MAT_family_variant; animations use ANIM_character_clip.
 
 ## Source of truth

@@ -63,10 +63,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install pinned Playwright and Chromium
+      - name: Install pinned Playwright library
+        run: python -m pip install --disable-pip-version-check playwright==1.66.1
+      - name: Verify runner Chromium
         run: |
-          python -m pip install --disable-pip-version-check playwright==1.66.1
-          python -m playwright install --with-deps chromium
+          command -v chromium
+          chromium --version
       - name: Run desktop and mobile browser smoke tests
         run: python tools/web_browser_smoke.py --directory exports/web --artifact-dir artifacts/p0-browser
       - name: Package exact Web export

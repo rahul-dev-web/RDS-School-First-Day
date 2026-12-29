@@ -5,20 +5,19 @@
 - Godot 4.8-stable Standard (not .NET) and matching export templates.
 - Git for Windows.
 - Python 3.10+ for the repository validator.
-- Blender 5.3.x for new art production; not required to run the P0 foundation scene.
+- Blender 5.3.x for new art production; it is not required to run the P0 scene.
 
 ## Clone and open
 
-1. Clone https://github.com/rahul-dev-web/RDS-School-First-Day.git with submodules enabled: git clone --recurse-submodules https://github.com/rahul-dev-web/RDS-School-First-Day.git
-2. If already cloned without submodules, run git submodule update --init --recursive from the repository root.
-3. Open Godot Project Manager and import godot/project.godot.
-4. Let the first filesystem scan/import finish.
-5. Open Project > Project Settings > Plugins and confirm Bridge is enabled.
-6. Press F5 to run the foundation scene. It is a renderer/SDK check, not the chapter greybox.
+1. Clone https://github.com/rahul-dev-web/RDS-School-First-Day.git.
+2. Open godot/project.godot in Godot Project Manager.
+3. Let the first filesystem scan/import finish.
+4. Open Project > Project Settings > Plugins and confirm Bridge is enabled.
+5. Press F5 to run the renderer/platform foundation scene.
 
 ## Validate the repository
 
-From PowerShell in the repository root run: python tools/validate_project.py
+From PowerShell in the repository root run: python tools/validate_project.py.
 
 ## Install Web export templates
 
@@ -33,9 +32,8 @@ If the Web preset is unavailable, confirm the Standard 4.8 templates were instal
 
 ## Browser smoke test
 
-After export, start a local HTTP server from exports/web using: python -m http.server 8000
-
-Open http://localhost:8000/ in Chrome or Edge. Do not open the generated build through file://. A localhost run alone does not prove Playgama platform SDK initialization; test the exact archive in the platform QA/sandbox too.
+After export, start a local HTTP server from exports/web using python -m http.server 8000.
+Open http://localhost:8000/ in Chrome or Edge. Do not open the generated build through file://. A localhost run alone does not prove Playgama SDK initialization; test the exact archive in the platform QA/sandbox too.
 
 ## Save hygiene
 

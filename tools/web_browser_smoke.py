@@ -141,7 +141,8 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
         if not state['gameReadyDispatch']:
             raise RuntimeError(f'{name}: Godot did not confirm game_ready dispatch')
         if state['touchControlsEnabled'] is not mobile:
-            raise RuntimeError(f'{name}: touch controls enabled={state[\"touchControlsEnabled\"]}, expected {mobile}')
+            touch_state = state['touchControlsEnabled']
+            raise RuntimeError(f"{name}: touch controls enabled={touch_state}, expected {mobile}")
         if state['bridgeLoadingOverlayPresent']:
             raise RuntimeError(f'{name}: Bridge loading overlay remained after Godot startup completed')
         if not state['canvas']['cssWidth'] or not state['canvas']['cssHeight']:

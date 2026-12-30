@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="RDS School — First Day"
-run/main_scene="res://Scenes/Boot/boot.tscn"
+run/main_scene="res://Scenes/World/greybox_route.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 

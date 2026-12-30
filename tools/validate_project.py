@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural checks for the RDS School First Day P0 foundation."""
+"""Structural checks for the RDS School First Day foundation and B2 vertical slice."""
 from __future__ import annotations
 from pathlib import Path
 
@@ -8,7 +8,11 @@ GODOT = ROOT / "godot"
 EXPECTED_BRIDGE_COMMIT = "6dd0eb2b031ec0b4886598e00b3063a919a8db5b"
 REQUIRED_FILES = [
     ROOT / "README.md", GODOT / "project.godot", GODOT / "export_presets.cfg",
-    GODOT / "Scenes/Boot/boot.tscn", GODOT / "Scripts/Boot/boot.gd", GODOT / "Templates/playgama_web_shell.html",
+    GODOT / "Scenes/Boot/boot.tscn", GODOT / "Scenes/World/greybox_route.tscn",
+    GODOT / "Scenes/Characters/Player/player.tscn",
+    GODOT / "Scripts/Boot/boot.gd", GODOT / "Scripts/World/greybox_route.gd",
+    GODOT / "Scripts/Player/player_controller.gd",
+    GODOT / "Templates/playgama_web_shell.html",
     GODOT / "Scripts/Platform/bridge_service.gd",
     GODOT / "addons/playgama_bridge/plugin.cfg", GODOT / "addons/playgama_bridge/plugin.gd",
     GODOT / "addons/playgama_bridge/bridge.gd",
@@ -42,15 +46,17 @@ def main() -> int:
             "Bridge autoload must be explicitly registered": 'Bridge="*res://addons/playgama_bridge/bridge.gd"' in project,
             "PlatformService autoload must be registered": 'PlatformService="*res://Scripts/Platform/bridge_service.gd"' in project,
             "Bridge autoload must precede PlatformService": project.find('Bridge="*res://addons/playgama_bridge/bridge.gd"') < project.find('PlatformService="*res://Scripts/Platform/bridge_service.gd"'),
-            "Foundation scene must be main scene": 'run/main_scene="res://Scenes/Boot/boot.tscn"' in project,
+            "Playable greybox route must be the main scene": 'run/main_scene="res://Scenes/World/greybox_route.tscn"' in project,
         }
         for label, ok in checks.items():
-            if not ok: errors.append(label)
+            if not ok:
+                errors.append(label)
 
     export_path = GODOT / "export_presets.cfg"
     if export_path.exists():
         export_cfg = export_path.read_text(encoding="utf-8")
-        if 'platform="Web"' not in export_cfg: errors.append("Web export preset missing")
+        if 'platform="Web"' not in export_cfg:
+            errors.append("Web export preset missing")
         if 'html/custom_html_shell="res://Templates/playgama_web_shell.html"' not in export_cfg:
             errors.append("Project-owned Bridge HTML shell is not selected")
         if "variant/thread_support=false" not in export_cfg:
@@ -77,22 +83,31 @@ def main() -> int:
         if "**/.godot/" not in ignore or "exports/web/*" not in ignore:
             errors.append("Generated Godot cache and Web export output must be ignored")
 
-    for path in [project_path, GODOT / "Scripts/Boot/boot.gd", GODOT / "Scripts/Platform/bridge_service.gd"]:
+    for path in [
+        GODOT / "project.godot",
+        GODOT / "Scripts/Boot/boot.gd",
+        GODOT / "Scripts/World/greybox_route.gd",
+        GODOT / "Scripts/Player/player_controller.gd",
+        GODOT / "Scripts/Platform/bridge_service.gd",
+    ]:
         if path.exists():
             source = path.read_text(encoding="utf-8")
             if "RDS_SCHOOL_CAMPUS_GODOT_TEST" in source or "RDS_SCHOOL_LIFE_GAME" in source:
                 errors.append(f"Original-project absolute reference found in {path.relative_to(ROOT)}")
 
     if errors:
-        print("P0 VALIDATION: FAILED")
-        for error in errors: print(" - " + error)
+        print("PROJECT VALIDATION: FAILED")
+        for error in errors:
+            print(" - " + error)
         return 1
-    print("P0 VALIDATION: PASSED")
+
+    print("PROJECT VALIDATION: PASSED")
     print(f" - {len(REQUIRED_FILES)} required files present")
     print(f" - {len(REQUIRED_DIRS)} owned production directories present")
     print(" - Godot 4.8 / Compatibility / Web shell / Bridge 2.5.0 verified")
+    print(" - P1 route scene and P2 player/controller resources present")
     print(" - generated outputs ignored; original project paths absent from runtime code")
-    print("NOTE: static validation does not replace Web export or Playgama sandbox QA")
+    print("NOTE: static validation does not replace Godot runtime or target-device QA")
     return 0
 
 if __name__ == "__main__":

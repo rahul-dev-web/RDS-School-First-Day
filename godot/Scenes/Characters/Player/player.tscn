@@ -1,0 +1,47 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Player/player_controller.gd" id="1_player"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.36
+height = 1.82
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_proxy"]
+radius = 0.34
+height = 1.82
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_proxy"]
+albedo_color = Color(0.19, 0.31, 0.29, 1)
+roughness = 0.82
+metallic = 0.0
+
+[node name="Player" type="CharacterBody3D"]
+floor_snap_length = 0.24
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.91, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="NavigationProxy" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.91, 0)
+mesh = SubResource("CapsuleMesh_proxy")
+material_override = SubResource("StandardMaterial3D_proxy")
+
+[node name="CameraYaw" type="Node3D" parent="."]
+position = Vector3(0, 1.56, 0)
+
+[node name="Pitch" type="Node3D" parent="CameraYaw"]
+rotation = Vector3(-0.16, 0, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraYaw/Pitch"]
+spring_length = 4.2
+margin = 0.22
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="CameraYaw/Pitch/SpringArm3D"]
+current = true
+fov = 68.0
+near = 0.05

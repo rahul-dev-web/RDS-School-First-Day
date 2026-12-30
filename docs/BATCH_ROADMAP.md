@@ -13,40 +13,38 @@ The eleven Notion phases are grouped into six delivery batches. A batch is compl
 
 ## B1 — Foundation (P0)
 
-User confirmed on 30 Dec 2026 that the Playgama-hosted check and physical desktop/Android tests were completed successfully. This is recorded as a user-reported PASS; screenshots/device details were not attached to the repository. Earlier GitHub run #40 remains the last independently recorded CI evidence.
-
-| Unit | Objective | Deliverable | Status |
-|---|---|---|---|
-| B1.01 | Establish project boundary and conventions | README, ignores, directory ownership | Complete |
-| B1.02 | Pin engine/rendering/Web baseline | Godot 4.8 project and Web preset | Complete |
-| B1.03 | Pin official platform SDK | Bridge v2.5.0 source, upstream commit and MIT licence | Complete; 76/76 source hashes matched |
-| B1.04 | Add foundation scene and service boundary | Renderer smoke test and PlatformService | Complete |
-| B1.05 | Lock quality standard | Modern mid-poly art bible and asset checklist | Complete |
-| B1.06 | Add repeatable validation | Structural validator and GitHub Actions | Complete |
-| B1.07 | Complete real Web proof | Web export, visible desktop/mobile scene, Bridge dispatch | Complete in CI |
-| B1.08 | External acceptance | Playgama QA Tool + Dell laptop + physical Android test | User-confirmed PASS, 30 Dec 2026 |
+User confirmed on 30 Dec 2026 that the Playgama-hosted check and physical desktop/Android tests were completed successfully. This is a user-reported PASS; the latest independent CI evidence before Batch 2 is run #40.
 
 ## B2 — Playable space and player (in progress)
 
-### B2.01 — Connected route and player locomotion vertical slice
+### B2.01 — Connected route + desktop locomotion
 
-- Created a compact connected route: city approach, school entrance/gate, central-ground courtyard, covered Block A corridor and Class 10-B shell.
-- Added a CharacterBody3D player with capsule collision/navigation proxy, third-person SpringArm camera, camera-relative walking, jog, turn-to-move, mouse look, camera pitch clamp and Escape-to-release behavior.
-- Kept the greybox separate from the P0 foundation test scene and made the playable route the project main scene. The P0 Bridge readiness and game_ready markers are retained in the route scene.
-- Geometry uses the project's shared art-direction palette and is clearly identified as greybox proxy geometry, not final mid-poly art.
+Implemented on main in [commit 9cd9df3](https://github.com/rahul-dev-web/RDS-School-First-Day/commit/9cd9df3603289248c65e849fa417dad5074b6d17). A connected city approach, school gate, courtyard, Block A corridor and Class 10-B shell are assembled from clearly temporary greybox geometry. A CharacterBody3D player supports keyboard movement, walk/jog, mouse camera look and a SpringArm third-person camera. The P0 Bridge status and Web game_ready dispatch markers are retained. CI run #42 is still pending at the time of this update.
 
-| Unit | Objective | Deliverable | Status |
-|---|---|---|---|
-| B2.01 | Connected city-to-classroom greybox and desktop locomotion | Scenes/World/greybox_route.tscn, route builder, Player scene/controller | Implemented; awaiting CI runtime validation |
-| B2.02 | Touch joystick, camera swipe and touch-safe mobile controls | Player input adapter + HUD | Next |
-| B2.03 | Route traversal and collision refinement | Doors/aisles, wall avoidance, bounds and checkpoint positions | Planned |
-| B2.04 | Full route landmarks and proportion review | Route scale, landmarks, campus/classroom spatial pass | Planned |
+### B2.02 — Touch controls
+
+Added a mobile-only virtual joystick, independent right-side camera drag, and hold-to-run button. Desktop keyboard/mouse controls remain available; narrow web/mobile viewports and touch-capable devices display the touch UI. The joystick has a deadzone and radial clamp; the camera drag accumulates per-frame deltas; releasing a touch resets the relevant input state.
+
+| Unit | Objective | Status |
+|---|---|---|
+| B2.01 | Connected city-to-classroom greybox and desktop locomotion | Implemented; CI run #42 pending |
+| B2.02 | Touch joystick, camera swipe and touch jog | Implemented; current CI validation pending |
+| B2.03 | Route traversal, collision refinement, camera/aisle bounds | Next after CI passes |
+| B2.04 | Route landmarks and scale/proportion review | Planned |
+
+**Scope note:** Greybox primitives and the capsule player proxy are navigation/test geometry, not final mid-poly art. No player animation, bicycle control or final environment art is claimed in Batch 2 yet.
+
+## 20-minute work-unit record
+
+- B2.01 — connected route and keyboard/mouse player locomotion; commit 9cd9df3.
+- B2.02 — mobile virtual joystick, right-side camera swipe, hold-to-run; current commit records source and awaits CI.
+- Next: resolve all CI/parser/runtime failures before expanding the route or adding content.
 
 ## Batch execution rules
 
-- Execute in order; do not start a later batch while a blocking exit criterion from the current batch remains open.
-- Split implementation into focused 20-minute work units. Each unit records objective, exact files/assets, visible result and evidence.
-- Do not use the time limit to justify unfinished or low-quality work; split further and finish each unit properly.
+- Execute in order; do not mark a work unit verified until its CI/runtime evidence is green.
+- Split implementation into focused 20-minute units. Record objective, exact files/assets, visible result and verification evidence.
+- Never use the time limit to justify unfinished or lower-quality work.
 - Record engine patch, device/browser, commit/build ID and result for manual tests.
-- New assets are authored in this repository. Original RDS material remains read-only; copy first only when an approved derivative is required.
-- Art quality is required at creation time, not deferred to a later polish pass.
+- New assets remain in this spin-off repository; original RDS source files and masters are read-only.
+- Modern mid-poly quality is required at asset creation time, not deferred to later polish.

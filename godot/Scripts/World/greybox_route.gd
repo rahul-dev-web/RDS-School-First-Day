@@ -3,6 +3,7 @@ extends Node3D
 ## All primitive geometry in this scene is temporary blockout, never final game art.
 
 const PLAYER_SCENE: PackedScene = preload("res://Scenes/Characters/Player/player.tscn")
+const TOUCH_CONTROLS_SCRIPT: Script = preload("res://Scripts/UI/touch_controls.gd")
 
 const PALETTE: Dictionary = {
     "asphalt": Color(0.20, 0.23, 0.23, 1.0),
@@ -32,6 +33,7 @@ func _ready() -> void:
     add_child(player)
 
     _build_hud()
+    _build_touch_controls(player)
     PlatformService.bridge_status_changed.connect(_on_bridge_status_changed)
     var bridge_available: bool = PlatformService.refresh_status()
     _on_bridge_status_changed(bridge_available, PlatformService.status_message)
@@ -232,6 +234,17 @@ func _build_hud() -> void:
     _bridge_label.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 20.0)
     _bridge_label.add_theme_font_size_override("font_size", 10 if compact else 11)
     layer.add_child(_bridge_label)
+
+func _build_touch_controls(player: CharacterBody3D) -> void:
+    var touch_layer := CanvasLayer.new()
+    touch_layer.layer = 10
+    add_child(touch_layer)
+
+    var touch_controls := Control.new()
+    touch_controls.name = "TouchControls"
+    touch_controls.set_script(TOUCH_CONTROLS_SCRIPT)
+    touch_layer.add_child(touch_controls)
+    player.call("set_touch_controls", touch_controls)
 
 func _on_bridge_status_changed(available: bool, message: String) -> void:
     if not is_instance_valid(_bridge_label):

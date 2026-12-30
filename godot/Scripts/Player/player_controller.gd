@@ -7,21 +7,30 @@ extends CharacterBody3D
 @export var braking: float = 22.0
 @export var turn_speed: float = 11.0
 @export var mouse_sensitivity: float = 0.0022
+@export var touch_sensitivity: float = 0.0042
 
 @onready var _camera_yaw: Node3D = $CameraYaw
 @onready var _camera_pitch: Node3D = $CameraYaw/Pitch
 
 var _camera_yaw_angle: float = 0.0
+var _touch_controls: Node
 
 func _ready() -> void:
     _camera_yaw_angle = global_rotation.y
     _sync_camera_yaw()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+func set_touch_controls(controls: Node) -> void:
+    _touch_controls = controls
+
 func _physics_process(delta: float) -> void:
+    _consume_touch_camera_input()
     _sync_camera_yaw()
 
     var input_vector := _read_movement_input()
+    if _touch_controls != null and is_instance_valid(_touch_controls):
+        var touch_move: Vector2 = _touch_controls.call("get_move_vector")
+        input_vector += touch_move
     if input_vector.length_squared() > 1.0:
         input_vector = input_vector.normalized()
 
@@ -30,7 +39,10 @@ func _physics_process(delta: float) -> void:
     move_direction.y = 0.0
     move_direction = move_direction.normalized()
 
-    var target_speed := jog_speed if Input.is_key_pressed(KEY_SHIFT) else walk_speed
+    var jogging := Input.is_key_pressed(KEY_SHIFT)
+    if _touch_controls != null and is_instance_valid(_touch_controls):
+        jogging = jogging or bool(_touch_controls.call("is_jogging"))
+    var target_speed := jog_speed if jogging else walk_speed
     var horizontal_rate := acceleration if move_direction.length_squared() > 0.0 else braking
     velocity.x = move_toward(velocity.x, move_direction.x * target_speed, horizontal_rate * delta)
     velocity.z = move_toward(velocity.z, move_direction.z * target_speed, horizontal_rate * delta)
@@ -57,6 +69,19 @@ func _read_movement_input() -> Vector2:
     if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
         input_vector.y += 1.0
     return input_vector
+
+func _consume_touch_camera_input() -> void:
+    if _touch_controls == null or not is_instance_valid(_touch_controls):
+        return
+    var look_delta: Vector2 = _touch_controls.call("consume_look_delta")
+    if look_delta == Vector2.ZERO:
+        return
+    _camera_yaw_angle -= look_delta.x * touch_sensitivity
+    _camera_pitch.rotation.x = clampf(
+        _camera_pitch.rotation.x - look_delta.y * touch_sensitivity,
+        deg_to_rad(-52.0),
+        deg_to_rad(24.0)
+    )
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseButton:

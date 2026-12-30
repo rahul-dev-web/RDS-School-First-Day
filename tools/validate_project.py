@@ -11,7 +11,7 @@ REQUIRED_FILES = [
     GODOT / "Scenes/Boot/boot.tscn", GODOT / "Scenes/World/greybox_route.tscn",
     GODOT / "Scenes/Characters/Player/player.tscn",
     GODOT / "Scripts/Boot/boot.gd", GODOT / "Scripts/World/greybox_route.gd",
-    GODOT / "Scripts/Player/player_controller.gd",
+    GODOT / "Scripts/Player/player_controller.gd", GODOT / "Scripts/UI/touch_controls.gd",
     GODOT / "Templates/playgama_web_shell.html",
     GODOT / "Scripts/Platform/bridge_service.gd",
     GODOT / "addons/playgama_bridge/plugin.cfg", GODOT / "addons/playgama_bridge/plugin.gd",
@@ -88,6 +88,7 @@ def main() -> int:
         GODOT / "Scripts/Boot/boot.gd",
         GODOT / "Scripts/World/greybox_route.gd",
         GODOT / "Scripts/Player/player_controller.gd",
+        GODOT / "Scripts/UI/touch_controls.gd",
         GODOT / "Scripts/Platform/bridge_service.gd",
     ]:
         if path.exists():
@@ -105,7 +106,7 @@ def main() -> int:
     print(f" - {len(REQUIRED_FILES)} required files present")
     print(f" - {len(REQUIRED_DIRS)} owned production directories present")
     print(" - Godot 4.8 / Compatibility / Web shell / Bridge 2.5.0 verified")
-    print(" - P1 route scene and P2 player/controller resources present")
+    print(" - P1 route scene and P2 player/controller/touch input resources present")
     print(" - generated outputs ignored; original project paths absent from runtime code")
     print("NOTE: static validation does not replace Godot runtime or target-device QA")
     return 0

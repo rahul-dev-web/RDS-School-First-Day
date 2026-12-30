@@ -29,4 +29,8 @@ Route: compressed city approach → school entrance/gate → courtyard → cover
 
 **Not claimed:** no successful CI/runtime/browser result yet; this source is awaiting Godot 4.8 validation. The player is still a capsule proxy and there is no final animation or bicycle control.
 
+### B2.02 source-review follow-up — mobile HUD guidance
+
+A review of the current mobile layout found that the compact HUD still said “TOUCH INPUT NEXT UNIT”, which was stale after touch controls had been implemented. The helper now reads “LEFT STICK MOVE · SWIPE LOOK · HOLD RUN”. This is a copy/UI correction; it does not change input handling or claim a runtime pass. GitHub Actions runs #42 and #43–#46 were still queued at the latest check, with both jobs in #46 queued and no steps started. Godot import, Web export and browser smoke remain unverified until CI runs.
+
 **Next:** after green CI, B2.03 route traversal/collision refinement and camera/aisle bounds.

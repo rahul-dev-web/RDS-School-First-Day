@@ -222,7 +222,7 @@ func _build_hud() -> void:
     layer.add_child(title)
 
     var help := Label.new()
-    help.text = "TOUCH INPUT NEXT UNIT" if compact else "WASD / ARROWS MOVE  ·  MOUSE LOOK  ·  SHIFT JOG  ·  ESC RELEASE"
+    help.text = "LEFT STICK MOVE  ·  SWIPE LOOK  ·  HOLD RUN" if compact else "WASD / ARROWS MOVE  ·  MOUSE LOOK  ·  SHIFT JOG  ·  ESC RELEASE"
     help.position = Vector2(16.0, viewport_size.y - 30.0)
     help.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 20.0)
     help.add_theme_font_size_override("font_size", 10 if compact else 12)

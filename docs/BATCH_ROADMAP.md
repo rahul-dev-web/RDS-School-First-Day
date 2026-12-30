@@ -23,7 +23,7 @@ Implemented on main in [commit 9cd9df3](https://github.com/rahul-dev-web/RDS-Sch
 
 ### B2.02 — Touch controls
 
-Added a mobile-only virtual joystick, independent right-side camera drag, and hold-to-run button. Desktop keyboard/mouse controls remain available; narrow web/mobile viewports and touch-capable devices display the touch UI. The joystick has a deadzone and radial clamp; the camera drag accumulates per-frame deltas; releasing a touch resets the relevant input state. The Web smoke harness now asserts that the touch layer is hidden in the desktop viewport and enabled in the mobile viewport.
+Added a mobile-only virtual joystick, independent right-side camera drag, and hold-to-run button. Desktop keyboard/mouse controls remain available; narrow web/mobile viewports and touch-capable devices display the touch UI. The joystick has a deadzone and radial clamp; the camera drag accumulates per-frame deltas; releasing a touch resets the relevant input state. The Web smoke harness now asserts that the touch layer is hidden in the desktop viewport and enabled in the mobile viewport. A source review also corrected the mobile HUD helper from the stale “TOUCH INPUT NEXT UNIT” placeholder to explicit movement, camera-swipe and run instructions. This is a copy/UI correction only; runtime validation remains pending because the latest GitHub Actions jobs are still queued.
 
 | Unit | Objective | Status |
 |---|---|---|

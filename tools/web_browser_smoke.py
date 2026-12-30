@@ -16,6 +16,7 @@ BRIDGE_HOOK = r'''
   window.__rdsBridgeInitialized = false;
   window.__rdsWebFeature = false;
   window.__rdsGameReadyDispatch = false;
+  window.__rdsTouchControlsEnabled = null;
   window.__rdsGodotLogs = [];
 
   for (const method of ['log', 'info', 'debug']) {
@@ -27,7 +28,9 @@ BRIDGE_HOOK = r'''
       }).join(' ');
       if (line.includes('P0_WEB_FEATURE=true')) window.__rdsWebFeature = true;
       if (line.includes('P0_GAME_READY_DISPATCH=true')) window.__rdsGameReadyDispatch = true;
-      if (line.includes('P0_')) window.__rdsGodotLogs.push(line);
+      if (line.includes('P2_TOUCH_CONTROLS_ENABLED=true')) window.__rdsTouchControlsEnabled = true;
+      if (line.includes('P2_TOUCH_CONTROLS_ENABLED=false')) window.__rdsTouchControlsEnabled = false;
+      if (line.includes('P0_') || line.includes('P2_')) window.__rdsGodotLogs.push(line);
       return original(...args);
     };
   }
@@ -81,6 +84,7 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           return !!canvas && canvas.width > 0 && canvas.height > 0;
         }""", timeout=90_000)
         page.wait_for_function("window.__rdsGameReadyDispatch === true", timeout=30_000)
+        page.wait_for_function("window.__rdsTouchControlsEnabled !== null", timeout=30_000)
         # Wait for the SDK-owned loading overlay to finish its hide animation.
         page.wait_for_function("document.getElementById('loading-overlay') === null", timeout=15_000)
 
@@ -90,6 +94,7 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           bridgeReady: window.__rdsBridgeInitialized,
           webFeature: window.__rdsWebFeature,
           gameReadyDispatch: window.__rdsGameReadyDispatch,
+          touchControlsEnabled: window.__rdsTouchControlsEnabled,
           godotLogs: window.__rdsGodotLogs,
           bridgeLoadingOverlayPresent: !!document.getElementById('loading-overlay'),
           htmlStatus: (() => {
@@ -135,6 +140,8 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             raise RuntimeError(f'{name}: Godot Web feature tag was not active')
         if not state['gameReadyDispatch']:
             raise RuntimeError(f'{name}: Godot did not confirm game_ready dispatch')
+        if state['touchControlsEnabled'] is not mobile:
+            raise RuntimeError(f'{name}: touch controls enabled={state[\"touchControlsEnabled\"]}, expected {mobile}')
         if state['bridgeLoadingOverlayPresent']:
             raise RuntimeError(f'{name}: Bridge loading overlay remained after Godot startup completed')
         if not state['canvas']['cssWidth'] or not state['canvas']['cssHeight']:
@@ -151,6 +158,7 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             'bridge_engine': state['bridgeEngine'],
             'web_feature': state['webFeature'],
             'game_ready_dispatch': state['gameReadyDispatch'],
+            'touch_controls_enabled': state['touchControlsEnabled'],
             'godot_logs': state['godotLogs'],
             'bridge_loading_overlay_present': state['bridgeLoadingOverlayPresent'],
             'canvas': state['canvas'],

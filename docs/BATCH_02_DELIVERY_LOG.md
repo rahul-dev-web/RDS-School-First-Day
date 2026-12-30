@@ -34,3 +34,12 @@ Route: compressed city approach → school entrance/gate → courtyard → cover
 A review of the current mobile layout found that the compact HUD still said “TOUCH INPUT NEXT UNIT”, which was stale after touch controls had been implemented. The helper now reads “LEFT STICK MOVE · SWIPE LOOK · HOLD RUN”. This is a copy/UI correction; it does not change input handling or claim a runtime pass. GitHub Actions runs #42 and #43–#46 were still queued at the latest check, with both jobs in #46 queued and no steps started. Godot import, Web export and browser smoke remain unverified until CI runs.
 
 **Next:** after green CI, B2.03 route traversal/collision refinement and camera/aisle bounds.
+
+
+### B2.02 source-review follow-up — compact HUD layout collision
+
+The 390×844 mobile layout placed the helper copy at the bottom edge, where it overlapped the joystick's “MOVE” caption and competed with touch targets. Moved the compact HUD title, help line and Bridge status into a three-line top safe band; desktop HUD placement remains unchanged. This is a layout-only correction and does not change touch-input behavior.
+
+**File changed:** `godot/Scripts/World/greybox_route.gd`.
+
+**Validation:** source-level layout review only. Godot import, headless boot, Web export and browser visual inspection remain pending because Actions runs #42–#47 are still queued with no steps started. No runtime PASS is claimed.

@@ -215,24 +215,25 @@ func _build_hud() -> void:
 
     var title := Label.new()
     title.text = "RDS SCHOOL  /  FIRST DAY  /  B2 GREYBOX"
-    title.position = Vector2(16.0, 12.0)
-    title.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 28.0)
-    title.add_theme_font_size_override("font_size", 12 if compact else 15)
+    title.position = Vector2(16.0, 10.0)
+    title.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 22.0 if compact else 28.0)
+    title.add_theme_font_size_override("font_size", 11 if compact else 15)
     title.add_theme_color_override("font_color", Color(0.10, 0.16, 0.16, 1.0))
     layer.add_child(title)
 
     var help := Label.new()
     help.text = "LEFT STICK MOVE  ·  SWIPE LOOK  ·  HOLD RUN" if compact else "WASD / ARROWS MOVE  ·  MOUSE LOOK  ·  SHIFT JOG  ·  ESC RELEASE"
-    help.position = Vector2(16.0, viewport_size.y - 30.0)
-    help.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 20.0)
-    help.add_theme_font_size_override("font_size", 10 if compact else 12)
+    # Mobile control hints stay in the safe top band, clear of the joystick/run targets.
+    help.position = Vector2(16.0, 34.0) if compact else Vector2(16.0, viewport_size.y - 30.0)
+    help.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 18.0)
+    help.add_theme_font_size_override("font_size", 9 if compact else 12)
     help.add_theme_color_override("font_color", Color(0.19, 0.25, 0.24, 1.0))
     layer.add_child(help)
 
     _bridge_label = Label.new()
-    _bridge_label.position = Vector2(16.0, viewport_size.y - (52.0 if compact else 54.0))
-    _bridge_label.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 20.0)
-    _bridge_label.add_theme_font_size_override("font_size", 10 if compact else 11)
+    _bridge_label.position = Vector2(16.0, 54.0) if compact else Vector2(16.0, viewport_size.y - 54.0)
+    _bridge_label.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 18.0)
+    _bridge_label.add_theme_font_size_override("font_size", 9 if compact else 11)
     layer.add_child(_bridge_label)
 
 func _build_touch_controls(player: CharacterBody3D) -> void:

@@ -28,7 +28,7 @@ Added a mobile-only virtual joystick, independent right-side camera drag, and ho
 | Unit | Objective | Status |
 |---|---|---|
 | B2.01 | Connected city-to-classroom greybox and desktop locomotion | Implemented; CI run #42 pending |
-| B2.02 | Touch joystick, camera swipe and touch jog | Implemented; Web smoke assertion added; CI pending |
+| B2.02 | Touch joystick, camera swipe and touch jog | Implemented; Web lifecycle and orientation smoke assertions added; CI pending |
 | B2.03 | Route traversal, collision refinement, camera/aisle bounds | Next after CI passes |
 | B2.04 | Route landmarks and scale/proportion review | Planned |
 

@@ -13,6 +13,8 @@ var _jog_touch_id: int = -1
 var _move_vector: Vector2 = Vector2.ZERO
 var _look_delta: Vector2 = Vector2.ZERO
 var _jog_active: bool = false
+# Retain the callback while the browser document holds its event listener.
+var _web_visibility_callback: Variant = null
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -30,6 +32,35 @@ func _ready() -> void:
     print("P2_TOUCH_CONTROLS_ENABLED=", _touch_enabled)
     mouse_filter = Control.MOUSE_FILTER_STOP if _touch_enabled else Control.MOUSE_FILTER_IGNORE
     queue_redraw()
+    _register_web_visibility_handler()
+
+func _register_web_visibility_handler() -> void:
+    if not OS.has_feature("web"):
+        return
+
+    var document = JavaScriptBridge.get_interface("document")
+    if document == null:
+        push_warning("P2_WEB_VISIBILITY_HANDLER_UNAVAILABLE")
+        return
+
+    _web_visibility_callback = JavaScriptBridge.create_callback(_on_web_visibility_changed)
+    document.addEventListener("visibilitychange", _web_visibility_callback)
+    print("P2_WEB_VISIBILITY_HANDLER_REGISTERED=true")
+
+func _on_web_visibility_changed(_args: Array) -> void:
+    var document = JavaScriptBridge.get_interface("document")
+    if document == null or not bool(document.hidden):
+        return
+
+    _reset_touch_state()
+    print("P2_WEB_VISIBILITY_RESET=true")
+
+func _exit_tree() -> void:
+    if OS.has_feature("web") and _web_visibility_callback != null:
+        var document = JavaScriptBridge.get_interface("document")
+        if document != null:
+            document.removeEventListener("visibilitychange", _web_visibility_callback)
+    _web_visibility_callback = null
 
 func get_move_vector() -> Vector2:
     return _move_vector

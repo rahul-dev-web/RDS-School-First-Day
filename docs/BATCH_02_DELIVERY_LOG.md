@@ -75,3 +75,24 @@ A lifecycle edge case remained in the touch controller: when a browser window/ap
 - `docs/BATCH_02_DELIVERY_LOG.md`
 
 **Validation:** source-level review and structural guard added. Godot parsing/runtime and browser focus-loss simulation have not run because Actions runs #42–#49 remain queued; no runtime PASS is claimed.
+
+
+### B2.02 source-review follow-up — Web tab visibility recovery
+
+A platform-specific review found that the existing Node focus notifications cover desktop/mobile lifecycle paths, while this game's primary target is a browser export. Added an explicit browser-native recovery path rather than relying solely on Node focus notifications.
+
+**Correction**
+- On Web export, retain a Godot JavaScriptBridge callback and register it on `document.visibilitychange`.
+- When `document.hidden` becomes true, call the shared `_reset_touch_state()` method and emit `P2_WEB_VISIBILITY_RESET=true`.
+- Remove the DOM listener in `_exit_tree()` so a scene reload cannot leave a stale callback attached.
+- Extend Chromium smoke to wait for handler registration, simulate a hidden document, dispatch `visibilitychange`, and require the GDScript reset marker in desktop, portrait and landscape profiles.
+- Extend the structural validator to require the Web event hook, listener cleanup and browser simulation.
+
+**Files changed**
+- `godot/Scripts/UI/touch_controls.gd`
+- `tools/web_browser_smoke.py`
+- `tools/validate_project.py`
+- `docs/BATCH_ROADMAP.md`
+- `docs/BATCH_02_DELIVERY_LOG.md`
+
+**Validation:** implementation is checked by GitHub read-back and exact smoke/validator assertions. GitHub runner assignment remains pending; Godot parsing and Chromium execution have not yet run, so no runtime PASS is claimed.

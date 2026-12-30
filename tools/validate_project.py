@@ -103,6 +103,10 @@ def main() -> int:
             errors.append("Browser smoke must cover mobile landscape orientation")
         if "touchHudTopBand" not in smoke_source:
             errors.append("Browser smoke must assert touch HUD safe-band mode")
+        if "document.dispatchEvent(new Event('visibilitychange'))" not in smoke_source:
+            errors.append("Browser smoke must simulate a hidden-tab visibility event")
+        if "webVisibilityReset" not in smoke_source:
+            errors.append("Browser smoke must assert Web visibility reset execution")
 
     route_path = GODOT / "Scripts/World/greybox_route.gd"
     if route_path.exists():
@@ -122,6 +126,12 @@ def main() -> int:
         ]:
             if notification not in touch_source:
                 errors.append(f"Touch input focus-loss reset is missing {notification}")
+        if 'document.addEventListener("visibilitychange"' not in touch_source:
+            errors.append("Web touch input must register a browser visibilitychange handler")
+        if "_on_web_visibility_changed(_args: Array)" not in touch_source or "document.hidden" not in touch_source:
+            errors.append("Web touch input must reset after a hidden-tab visibility event")
+        if 'document.removeEventListener("visibilitychange"' not in touch_source:
+            errors.append("Web touch input must remove its visibility listener when leaving the scene")
 
     if errors:
         print("PROJECT VALIDATION: FAILED")

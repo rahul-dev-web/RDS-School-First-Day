@@ -18,6 +18,8 @@ BRIDGE_HOOK = r'''
   window.__rdsGameReadyDispatch = false;
   window.__rdsTouchControlsEnabled = null;
   window.__rdsTouchHudTopBand = null;
+  window.__rdsWebVisibilityHandlerRegistered = false;
+  window.__rdsWebVisibilityReset = false;
   window.__rdsGodotLogs = [];
 
   for (const method of ['log', 'info', 'debug']) {
@@ -33,6 +35,8 @@ BRIDGE_HOOK = r'''
       if (line.includes('P2_TOUCH_CONTROLS_ENABLED=false')) window.__rdsTouchControlsEnabled = false;
       if (line.includes('P2_TOUCH_HUD_TOP_BAND=true')) window.__rdsTouchHudTopBand = true;
       if (line.includes('P2_TOUCH_HUD_TOP_BAND=false')) window.__rdsTouchHudTopBand = false;
+      if (line.includes('P2_WEB_VISIBILITY_HANDLER_REGISTERED=true')) window.__rdsWebVisibilityHandlerRegistered = true;
+      if (line.includes('P2_WEB_VISIBILITY_RESET=true')) window.__rdsWebVisibilityReset = true;
       if (line.includes('P0_') || line.includes('P2_')) window.__rdsGodotLogs.push(line);
       return original(...args);
     };
@@ -89,6 +93,13 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
         page.wait_for_function("window.__rdsGameReadyDispatch === true", timeout=30_000)
         page.wait_for_function("window.__rdsTouchControlsEnabled !== null", timeout=30_000)
         page.wait_for_function("window.__rdsTouchHudTopBand !== null", timeout=30_000)
+        page.wait_for_function("window.__rdsWebVisibilityHandlerRegistered === true", timeout=30_000)
+        # Simulate a hidden browser tab and require the retained GDScript callback to reset touch state.
+        page.evaluate("""() => {
+          Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+          document.dispatchEvent(new Event('visibilitychange'));
+        }""")
+        page.wait_for_function("window.__rdsWebVisibilityReset === true", timeout=10_000)
         # Wait for the SDK-owned loading overlay to finish its hide animation.
         page.wait_for_function("document.getElementById('loading-overlay') === null", timeout=15_000)
 
@@ -100,6 +111,8 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           gameReadyDispatch: window.__rdsGameReadyDispatch,
           touchControlsEnabled: window.__rdsTouchControlsEnabled,
           touchHudTopBand: window.__rdsTouchHudTopBand,
+          webVisibilityHandlerRegistered: window.__rdsWebVisibilityHandlerRegistered,
+          webVisibilityReset: window.__rdsWebVisibilityReset,
           godotLogs: window.__rdsGodotLogs,
           bridgeLoadingOverlayPresent: !!document.getElementById('loading-overlay'),
           htmlStatus: (() => {
@@ -151,6 +164,10 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
         if state['touchHudTopBand'] is not mobile:
             hud_state = state['touchHudTopBand']
             raise RuntimeError(f"{name}: touch HUD top-band={hud_state}, expected {mobile}")
+        if not state['webVisibilityHandlerRegistered']:
+            raise RuntimeError(f'{name}: browser visibility handler was not registered')
+        if not state['webVisibilityReset']:
+            raise RuntimeError(f'{name}: hidden-tab event did not clear touch state')
         if state['bridgeLoadingOverlayPresent']:
             raise RuntimeError(f'{name}: Bridge loading overlay remained after Godot startup completed')
         if not state['canvas']['cssWidth'] or not state['canvas']['cssHeight']:
@@ -169,6 +186,8 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             'game_ready_dispatch': state['gameReadyDispatch'],
             'touch_controls_enabled': state['touchControlsEnabled'],
             'touch_hud_top_band': state['touchHudTopBand'],
+            'web_visibility_handler_registered': state['webVisibilityHandlerRegistered'],
+            'web_visibility_reset': state['webVisibilityReset'],
             'godot_logs': state['godotLogs'],
             'bridge_loading_overlay_present': state['bridgeLoadingOverlayPresent'],
             'canvas': state['canvas'],

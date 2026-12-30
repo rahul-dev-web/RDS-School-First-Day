@@ -17,6 +17,7 @@ BRIDGE_HOOK = r'''
   window.__rdsWebFeature = false;
   window.__rdsGameReadyDispatch = false;
   window.__rdsTouchControlsEnabled = null;
+  window.__rdsTouchHudTopBand = null;
   window.__rdsGodotLogs = [];
 
   for (const method of ['log', 'info', 'debug']) {
@@ -30,6 +31,8 @@ BRIDGE_HOOK = r'''
       if (line.includes('P0_GAME_READY_DISPATCH=true')) window.__rdsGameReadyDispatch = true;
       if (line.includes('P2_TOUCH_CONTROLS_ENABLED=true')) window.__rdsTouchControlsEnabled = true;
       if (line.includes('P2_TOUCH_CONTROLS_ENABLED=false')) window.__rdsTouchControlsEnabled = false;
+      if (line.includes('P2_TOUCH_HUD_TOP_BAND=true')) window.__rdsTouchHudTopBand = true;
+      if (line.includes('P2_TOUCH_HUD_TOP_BAND=false')) window.__rdsTouchHudTopBand = false;
       if (line.includes('P0_') || line.includes('P2_')) window.__rdsGodotLogs.push(line);
       return original(...args);
     };
@@ -85,6 +88,7 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
         }""", timeout=90_000)
         page.wait_for_function("window.__rdsGameReadyDispatch === true", timeout=30_000)
         page.wait_for_function("window.__rdsTouchControlsEnabled !== null", timeout=30_000)
+        page.wait_for_function("window.__rdsTouchHudTopBand !== null", timeout=30_000)
         # Wait for the SDK-owned loading overlay to finish its hide animation.
         page.wait_for_function("document.getElementById('loading-overlay') === null", timeout=15_000)
 
@@ -95,6 +99,7 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
           webFeature: window.__rdsWebFeature,
           gameReadyDispatch: window.__rdsGameReadyDispatch,
           touchControlsEnabled: window.__rdsTouchControlsEnabled,
+          touchHudTopBand: window.__rdsTouchHudTopBand,
           godotLogs: window.__rdsGodotLogs,
           bridgeLoadingOverlayPresent: !!document.getElementById('loading-overlay'),
           htmlStatus: (() => {
@@ -143,6 +148,9 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
         if state['touchControlsEnabled'] is not mobile:
             touch_state = state['touchControlsEnabled']
             raise RuntimeError(f"{name}: touch controls enabled={touch_state}, expected {mobile}")
+        if state['touchHudTopBand'] is not mobile:
+            hud_state = state['touchHudTopBand']
+            raise RuntimeError(f"{name}: touch HUD top-band={hud_state}, expected {mobile}")
         if state['bridgeLoadingOverlayPresent']:
             raise RuntimeError(f'{name}: Bridge loading overlay remained after Godot startup completed')
         if not state['canvas']['cssWidth'] or not state['canvas']['cssHeight']:
@@ -160,6 +168,7 @@ def run_profile(browser, base_url: str, name: str, viewport: dict, mobile: bool,
             'web_feature': state['webFeature'],
             'game_ready_dispatch': state['gameReadyDispatch'],
             'touch_controls_enabled': state['touchControlsEnabled'],
+            'touch_hud_top_band': state['touchHudTopBand'],
             'godot_logs': state['godotLogs'],
             'bridge_loading_overlay_present': state['bridgeLoadingOverlayPresent'],
             'canvas': state['canvas'],
@@ -218,7 +227,8 @@ def main() -> int:
                 ],
             )
             results.append(run_profile(browser, base_url, 'Desktop 1280x720', {'width': 1280, 'height': 720}, False, args.artifact_dir))
-            results.append(run_profile(browser, base_url, 'Mobile 390x844', {'width': 390, 'height': 844}, True, args.artifact_dir))
+            results.append(run_profile(browser, base_url, 'Mobile portrait 390x844', {'width': 390, 'height': 844}, True, args.artifact_dir))
+            results.append(run_profile(browser, base_url, 'Mobile landscape 844x390', {'width': 844, 'height': 390}, True, args.artifact_dir))
             browser.close()
     finally:
         server.shutdown()

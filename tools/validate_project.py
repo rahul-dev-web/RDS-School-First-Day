@@ -96,6 +96,20 @@ def main() -> int:
             if "RDS_SCHOOL_CAMPUS_GODOT_TEST" in source or "RDS_SCHOOL_LIFE_GAME" in source:
                 errors.append(f"Original-project absolute reference found in {path.relative_to(ROOT)}")
 
+    smoke_path = ROOT / "tools/web_browser_smoke.py"
+    if smoke_path.exists():
+        smoke_source = smoke_path.read_text(encoding="utf-8")
+        if "Mobile landscape 844x390" not in smoke_source:
+            errors.append("Browser smoke must cover mobile landscape orientation")
+        if "touchHudTopBand" not in smoke_source:
+            errors.append("Browser smoke must assert touch HUD safe-band mode")
+
+    route_path = GODOT / "Scripts/World/greybox_route.gd"
+    if route_path.exists():
+        route_source = route_path.read_text(encoding="utf-8")
+        if "P2_TOUCH_HUD_TOP_BAND=" not in route_source:
+            errors.append("Route scene must expose the touch HUD orientation marker")
+
     if errors:
         print("PROJECT VALIDATION: FAILED")
         for error in errors:

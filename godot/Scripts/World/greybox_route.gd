@@ -211,7 +211,12 @@ func _build_hud() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
     var viewport_size := get_viewport().get_visible_rect().size
+    var short_side := minf(viewport_size.x, viewport_size.y)
+    var touch_ui := DisplayServer.is_touchscreen_available() or (
+        OS.has_feature("web") and short_side <= 600.0
+    )
     var compact := viewport_size.x < 600.0
+    print("P2_TOUCH_HUD_TOP_BAND=", touch_ui)
 
     var title := Label.new()
     title.text = "RDS SCHOOL  /  FIRST DAY  /  B2 GREYBOX"
@@ -222,16 +227,16 @@ func _build_hud() -> void:
     layer.add_child(title)
 
     var help := Label.new()
-    help.text = "LEFT STICK MOVE  ·  SWIPE LOOK  ·  HOLD RUN" if compact else "WASD / ARROWS MOVE  ·  MOUSE LOOK  ·  SHIFT JOG  ·  ESC RELEASE"
-    # Mobile control hints stay in the safe top band, clear of the joystick/run targets.
-    help.position = Vector2(16.0, 34.0) if compact else Vector2(16.0, viewport_size.y - 30.0)
+    help.text = "LEFT STICK MOVE  ·  SWIPE LOOK  ·  HOLD RUN" if touch_ui else "WASD / ARROWS MOVE  ·  MOUSE LOOK  ·  SHIFT JOG  ·  ESC RELEASE"
+    # Put touch guidance in the top safe band in both portrait and landscape.
+    help.position = Vector2(16.0, 34.0) if touch_ui else Vector2(16.0, viewport_size.y - 30.0)
     help.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 18.0)
     help.add_theme_font_size_override("font_size", 9 if compact else 12)
     help.add_theme_color_override("font_color", Color(0.19, 0.25, 0.24, 1.0))
     layer.add_child(help)
 
     _bridge_label = Label.new()
-    _bridge_label.position = Vector2(16.0, 54.0) if compact else Vector2(16.0, viewport_size.y - 54.0)
+    _bridge_label.position = Vector2(16.0, 54.0) if touch_ui else Vector2(16.0, viewport_size.y - 54.0)
     _bridge_label.size = Vector2(maxf(180.0, viewport_size.x - 32.0), 18.0)
     _bridge_label.add_theme_font_size_override("font_size", 9 if compact else 11)
     layer.add_child(_bridge_label)

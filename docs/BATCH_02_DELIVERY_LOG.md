@@ -43,3 +43,16 @@ The 390×844 mobile layout placed the helper copy at the bottom edge, where it o
 **File changed:** `godot/Scripts/World/greybox_route.gd`.
 
 **Validation:** source-level layout review only. Godot import, headless boot, Web export and browser visual inspection remain pending because Actions runs #42–#47 are still queued with no steps started. No runtime PASS is claimed.
+
+
+### B2.02 source-review follow-up — mobile landscape HUD mode
+
+A responsive-layout gap remained in landscape orientation: an 844×390 touch viewport was classified as non-compact by width, so the help and Bridge labels could fall back to the bottom control zone and display keyboard/mouse instructions while touch controls were active. The HUD now detects touch UI independently of compact sizing, keeps touch instructions and Bridge status in the top safe band for both portrait and landscape, and preserves the desktop layout for non-touch profiles.
+
+**Files changed**
+- `godot/Scripts/World/greybox_route.gd` — derive a shared touch-HUD mode from touchscreen availability or the Web short-side threshold; emit a runtime mode marker.
+- `tools/web_browser_smoke.py` — add an 844×390 mobile-landscape profile and assert the touch HUD safe-band marker for both mobile orientations.
+- `tools/validate_project.py` — require the landscape profile and safe-band assertion so the check cannot silently disappear.
+- `docs/BATCH_ROADMAP.md` — record the additional orientation coverage.
+
+**Validation status:** source-level review and exact test-harness assertions added. GitHub Actions runs #42–#48 remain queued with no runner assigned; Godot parsing, Web export and Chromium execution have not yet run. No runtime PASS is claimed.

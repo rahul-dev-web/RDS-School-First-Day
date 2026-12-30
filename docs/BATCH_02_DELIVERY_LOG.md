@@ -25,6 +25,7 @@ Route: compressed city approach → school entrance/gate → courtyard → cover
 - All touch state resets on release. Desktop keyboard/mouse path remains separate.
 - Touch layer is hidden/ignored on desktop-sized non-touch browser windows; touch-capable devices show controls.
 - Existing P0 Bridge startup markers continue to run in the main scene.
+- Added a runtime touch-enabled marker; Chromium smoke checks assert the desktop profile hides the touch HUD and the mobile profile enables it.
 
 **Not claimed:** no successful CI/runtime/browser result yet; this source is awaiting Godot 4.8 validation. The player is still a capsule proxy and there is no final animation or bicycle control.
 

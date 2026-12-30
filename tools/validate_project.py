@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GODOT = ROOT / "godot"
 EXPECTED_BRIDGE_COMMIT = "6dd0eb2b031ec0b4886598e00b3063a919a8db5b"
 REQUIRED_FILES = [
-    ROOT / "README.md", GODOT / "project.godot", GODOT / "export_presets.cfg",
+    ROOT / "README.md", ROOT / "tools/web_browser_smoke.py", GODOT / "project.godot", GODOT / "export_presets.cfg",
     GODOT / "Scenes/Boot/boot.tscn", GODOT / "Scenes/World/greybox_route.tscn",
     GODOT / "Scenes/Characters/Player/player.tscn",
     GODOT / "Scripts/Boot/boot.gd", GODOT / "Scripts/World/greybox_route.gd",

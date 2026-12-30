@@ -27,6 +27,7 @@ func _ready() -> void:
         OS.has_feature("web") and short_side <= 600.0
     )
     visible = _touch_enabled
+    print("P2_TOUCH_CONTROLS_ENABLED=", _touch_enabled)
     mouse_filter = Control.MOUSE_FILTER_STOP if _touch_enabled else Control.MOUSE_FILTER_IGNORE
     queue_redraw()
 

@@ -23,12 +23,12 @@ Implemented on main in [commit 9cd9df3](https://github.com/rahul-dev-web/RDS-Sch
 
 ### B2.02 — Touch controls
 
-Added a mobile-only virtual joystick, independent right-side camera drag, and hold-to-run button. Desktop keyboard/mouse controls remain available; narrow web/mobile viewports and touch-capable devices display the touch UI. The joystick has a deadzone and radial clamp; the camera drag accumulates per-frame deltas; releasing a touch resets the relevant input state.
+Added a mobile-only virtual joystick, independent right-side camera drag, and hold-to-run button. Desktop keyboard/mouse controls remain available; narrow web/mobile viewports and touch-capable devices display the touch UI. The joystick has a deadzone and radial clamp; the camera drag accumulates per-frame deltas; releasing a touch resets the relevant input state. The Web smoke harness now asserts that the touch layer is hidden in the desktop viewport and enabled in the mobile viewport.
 
 | Unit | Objective | Status |
 |---|---|---|
 | B2.01 | Connected city-to-classroom greybox and desktop locomotion | Implemented; CI run #42 pending |
-| B2.02 | Touch joystick, camera swipe and touch jog | Implemented; current CI validation pending |
+| B2.02 | Touch joystick, camera swipe and touch jog | Implemented; Web smoke assertion added; CI pending |
 | B2.03 | Route traversal, collision refinement, camera/aisle bounds | Next after CI passes |
 | B2.04 | Route landmarks and scale/proportion review | Planned |
 

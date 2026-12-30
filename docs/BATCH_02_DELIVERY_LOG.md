@@ -56,3 +56,22 @@ A responsive-layout gap remained in landscape orientation: an 844×390 touch vie
 - `docs/BATCH_ROADMAP.md` — record the additional orientation coverage.
 
 **Validation status:** source-level review and exact test-harness assertions added. GitHub Actions runs #42–#48 remain queued with no runner assigned; Godot parsing, Web export and Chromium execution have not yet run. No runtime PASS is claimed.
+
+
+### B2.02 source-review follow-up — clear held touch state on focus loss
+
+A lifecycle edge case remained in the touch controller: when a browser window/app is backgrounded while a finger is holding the virtual joystick or jog button, the platform may not deliver the corresponding screen-touch release callback. That could leave movement or jog state stuck after returning to the game.
+
+**Correction**
+- Added one `_reset_touch_state()` path that clears all tracked touch IDs, movement vector, camera delta and jog state.
+- Invoke it on `NOTIFICATION_APPLICATION_FOCUS_OUT`, `NOTIFICATION_WM_WINDOW_FOCUS_OUT` and `NOTIFICATION_APPLICATION_PAUSED`.
+- Keep the existing resize behavior unchanged.
+- Extended the structural validator to require the reset method and all three lifecycle notifications.
+
+**Files changed**
+- `godot/Scripts/UI/touch_controls.gd`
+- `tools/validate_project.py`
+- `docs/BATCH_ROADMAP.md`
+- `docs/BATCH_02_DELIVERY_LOG.md`
+
+**Validation:** source-level review and structural guard added. Godot parsing/runtime and browser focus-loss simulation have not run because Actions runs #42–#49 remain queued; no runtime PASS is claimed.

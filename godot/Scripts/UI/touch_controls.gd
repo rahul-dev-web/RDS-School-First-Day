@@ -142,6 +142,22 @@ func _notification(what: int) -> void:
         if _joystick_touch_id == -1:
             _move_vector = Vector2.ZERO
         _look_delta = Vector2.ZERO
+    elif (
+        what == NOTIFICATION_APPLICATION_FOCUS_OUT
+        or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT
+        or what == NOTIFICATION_APPLICATION_PAUSED
+    ):
+        # A backgrounded page/app may not deliver individual touch-release events.
+        _reset_touch_state()
+
+func _reset_touch_state() -> void:
+    _joystick_touch_id = -1
+    _camera_touch_id = -1
+    _jog_touch_id = -1
+    _move_vector = Vector2.ZERO
+    _look_delta = Vector2.ZERO
+    _jog_active = false
+    queue_redraw()
 
 func _draw() -> void:
     if not _touch_enabled:

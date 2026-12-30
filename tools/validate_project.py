@@ -110,6 +110,19 @@ def main() -> int:
         if "P2_TOUCH_HUD_TOP_BAND=" not in route_source:
             errors.append("Route scene must expose the touch HUD orientation marker")
 
+    touch_path = GODOT / "Scripts/UI/touch_controls.gd"
+    if touch_path.exists():
+        touch_source = touch_path.read_text(encoding="utf-8")
+        if "_reset_touch_state()" not in touch_source:
+            errors.append("Touch input must reset when the app or window loses focus")
+        for notification in [
+            "NOTIFICATION_APPLICATION_FOCUS_OUT",
+            "NOTIFICATION_WM_WINDOW_FOCUS_OUT",
+            "NOTIFICATION_APPLICATION_PAUSED",
+        ]:
+            if notification not in touch_source:
+                errors.append(f"Touch input focus-loss reset is missing {notification}")
+
     if errors:
         print("PROJECT VALIDATION: FAILED")
         for error in errors:
